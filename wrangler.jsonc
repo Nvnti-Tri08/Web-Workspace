@@ -11,7 +11,8 @@
     {
       "binding": "DB",
       "database_name": "study-planner-db",
-      "database_id": "476cf263-7e99-4a80-836a-23d37ee9349f"
+      "database_id": "476cf263-7e99-4a80-836a-23d37ee9349f",
+	  "migrations_dir": "server/db/migrations"
     }
   	],
 	"assets": {
