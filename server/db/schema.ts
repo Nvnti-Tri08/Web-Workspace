@@ -1,7 +1,7 @@
-
 import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 import { sql } from 'drizzle-orm'
 
+// Tabel untuk menyimpan data pengguna
 export const users = sqliteTable('users', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
@@ -12,10 +12,12 @@ export const users = sqliteTable('users', {
     .default(sql`(unixepoch())`),
 })
 
+// Tabel untuk menyimpan mata kuliah milik pengguna
 export const subjects = sqliteTable('subjects', {
   id: text('id').primaryKey(),
   userId: text('user_id')
     .notNull()
+    // Menghubungkan mata kuliah dengan pemiliknya
     .references(() => users.id, { onDelete: 'cascade' }),
   name: text('name').notNull(),
   description: text('description'),
@@ -24,12 +26,15 @@ export const subjects = sqliteTable('subjects', {
     .default(sql`(unixepoch())`),
 })
 
+// Tabel untuk menyimpan tugas kuliah
 export const tasks = sqliteTable('tasks', {
   id: text('id').primaryKey(),
   userId: text('user_id')
     .notNull()
+    // Setiap tugas dimiliki oleh satu pengguna
     .references(() => users.id, { onDelete: 'cascade' }),
   subjectId: text('subject_id')
+    // Tugas bisa dihubungkan dengan mata kuliah
     .references(() => subjects.id, { onDelete: 'set null' }),
   title: text('title').notNull(),
   description: text('description'),
@@ -41,12 +46,15 @@ export const tasks = sqliteTable('tasks', {
     .default(sql`(unixepoch())`),
 })
 
+// Tabel untuk menyimpan catatan dan informasi foto
 export const notes = sqliteTable('notes', {
   id: text('id').primaryKey(),
   userId: text('user_id')
     .notNull()
+    // Catatan juga memiliki pemilik
     .references(() => users.id, { onDelete: 'cascade' }),
   subjectId: text('subject_id')
+    // Catatan bisa dikelompokkan berdasarkan mata kuliah
     .references(() => subjects.id, { onDelete: 'set null' }),
   title: text('title').notNull(),
   content: text('content'),
@@ -55,4 +63,3 @@ export const notes = sqliteTable('notes', {
     .notNull()
     .default(sql`(unixepoch())`),
 })
-
