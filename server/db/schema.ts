@@ -46,19 +46,32 @@ export const tasks = sqliteTable('tasks', {
     .default(sql`(unixepoch())`),
 })
 
-// Tabel untuk menyimpan catatan dan informasi foto
+// Tabel untuk menyimpan catatan mata kuliah
 export const notes = sqliteTable('notes', {
   id: text('id').primaryKey(),
   userId: text('user_id')
     .notNull()
-    // Catatan juga memiliki pemilik
+    // Catatan memiliki pemilik
     .references(() => users.id, { onDelete: 'cascade' }),
   subjectId: text('subject_id')
-    // Catatan bisa dikelompokkan berdasarkan mata kuliah
-    .references(() => subjects.id, { onDelete: 'set null' }),
+    .notNull()
+    // Setiap catatan wajib terhubung dengan mata kuliah
+    .references(() => subjects.id, { onDelete: 'cascade' }),
   title: text('title').notNull(),
   content: text('content'),
-  imageKey: text('image_key'),
+  createdAt: integer('created_at')
+    .notNull()
+    .default(sql`(unixepoch())`),
+})
+
+// Tabel untuk menyimpan banyak foto dalam satu catatan
+export const notePhotos = sqliteTable('note_photos', {
+  id: text('id').primaryKey(),
+  noteId: text('note_id')
+    .notNull()
+    // Foto terhubung dengan catatan
+    .references(() => notes.id, { onDelete: 'cascade' }),
+  imageKey: text('image_key').notNull(),
   createdAt: integer('created_at')
     .notNull()
     .default(sql`(unixepoch())`),
