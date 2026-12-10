@@ -1,0 +1,84 @@
+<template>
+  <header class="header">
+    <div class="header-actions">
+      <button class="notification-button" aria-label="Notifikasi">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+          <path d="M10 21h4" />
+        </svg>
+        <span class="notification-dot"></span>
+      </button>
+
+      <div class="profile">
+        <div class="profile-avatar">A</div>
+        <span>Asa</span>
+      </div>
+    </div>
+  </header>
+</template>
+
+<style scoped>
+.header {
+  height: 80px;
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  background: #ffffff;
+  border-bottom: 1px solid #e8e5e1;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.notification-button {
+  position: relative;
+  display: flex;
+  border: none;
+  background: transparent;
+  color: #77716b;
+  cursor: pointer;
+}
+
+.notification-dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #b85c5c;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #33302e;
+}
+
+.profile-avatar {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #f3e5e5;
+  color: #b85c5c;
+  font-weight: 600;
+}
+</style>

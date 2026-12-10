@@ -1,15 +1,20 @@
 <script setup lang="ts">
 import { RouterView } from 'vue-router'
 import AppSidebar from './components/AppSidebar.vue'
+import AppHeader from './components/AppHeader.vue'
 </script>
 
 <template>
   <div class="app-layout">
     <AppSidebar />
 
-    <main class="main-content">
-      <RouterView />
-    </main>
+    <div class="main-content">
+      <AppHeader />
+
+      <main class="page-content">
+        <RouterView />
+      </main>
+    </div>
   </div>
 </template>
 
@@ -22,6 +27,10 @@ import AppSidebar from './components/AppSidebar.vue'
 
 .main-content {
   flex: 1;
+  min-width: 0;
+}
+
+.page-content {
   padding: 32px;
 }
 </style>
