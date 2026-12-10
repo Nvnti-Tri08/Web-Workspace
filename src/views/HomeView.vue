@@ -1,9 +1,6 @@
-<script setup lang="ts">
-import TheWelcome from '../components/TheWelcome.vue'
-</script>
-
 <template>
   <main>
-    <TheWelcome />
+    <h1>Dashboard Study Planner</h1>
+    <p>Halaman dashboard sedang dikembangkan.</p>
   </main>
 </template>
