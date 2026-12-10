@@ -1,42 +1,20 @@
-# study-planner
+# Study Planner
 
-This template should help get you started developing with Vue 3 in Vite.
+Study Planner merupakan aplikasi berbasis web yang dikembangkan untuk membantu mahasiswa dalam mengelola kegiatan perkuliahan dan aktivitas belajar secara lebih terstruktur.
 
-## Recommended IDE Setup
+Aplikasi ini dirancang sebagai sarana untuk mengatur berbagai kebutuhan akademik dalam satu tempat, sehingga mahasiswa dapat mengelola informasi perkuliahan dan kegiatan belajar dengan lebih mudah dan terorganisir.
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+## Tujuan Pengembangan
 
-## Recommended Browser Setup
+Project ini dikembangkan untuk menyediakan media pengelolaan aktivitas akademik yang praktis dan mudah digunakan. Melalui Study Planner, mahasiswa diharapkan dapat mengatur kegiatan perkuliahan, memantau aktivitas belajar, serta menyimpan informasi akademik dengan lebih rapi.
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+## Teknologi yang Digunakan
 
-## Type Support for `.vue` Imports in TS
-
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
-
-```sh
-pnpm install
-```
-
-### Compile and Hot-Reload for Development
-
-```sh
-pnpm dev
-```
-
-### Type-Check, Compile and Minify for Production
-
-```sh
-pnpm build
-```
+- **Vue 3** – Untuk membangun tampilan aplikasi.
+- **TypeScript** – Untuk membantu penulisan kode dengan tipe data yang lebih terstruktur.
+- **Vite** – Sebagai alat pengembangan dan build aplikasi.
+- **Hono** – Untuk membangun backend dan mengatur API.
+- **Cloudflare Workers** – Untuk menjalankan backend aplikasi.
+- **Cloudflare D1** – Sebagai database untuk menyimpan data aplikasi.
+- **Drizzle ORM** – Untuk mengelola interaksi antara aplikasi dan database.
+- **Pinia** – Untuk mengelola state aplikasi.
