@@ -36,6 +36,49 @@
         </div>
       </div>
     </section>
+
+    <!-- Jadwal dan tugas -->
+    <section class="dashboard-content">
+      <div class="content-card">
+        <h3>Jadwal Belajar</h3>
+
+        <div class="activity-item">
+          <div>
+            <h4>Pemrograman Web</h4>
+            <p>Belajar materi Vue.js</p>
+          </div>
+          <span>08.00</span>
+        </div>
+
+        <div class="activity-item">
+          <div>
+            <h4>Basis Data</h4>
+            <p>Mempelajari query SQL</p>
+          </div>
+          <span>10.00</span>
+        </div>
+      </div>
+
+      <div class="content-card">
+        <h3>Tugas Terdekat</h3>
+
+        <div class="activity-item">
+          <div>
+            <h4>Laporan Jaringan</h4>
+            <p>Jaringan Komputer</p>
+          </div>
+          <span>12 Des</span>
+        </div>
+
+        <div class="activity-item">
+          <div>
+            <h4>Praktik SQL</h4>
+            <p>Basis Data</p>
+          </div>
+          <span>14 Des</span>
+        </div>
+      </div>
+    </section>
   </div>
 </template>
 
@@ -100,4 +143,49 @@
   color: #33302e;
   font-size: 26px;
 }
+
+.dashboard-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.content-card {
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #e8e5e1;
+  border-radius: 12px;
+}
+
+.content-card h3 {
+  margin-bottom: 20px;
+  color: #33302e;
+}
+
+.activity-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid #e8e5e1;
+}
+
+.activity-item:last-child {
+  border-bottom: none;
+}
+
+.activity-item h4 {
+  margin-bottom: 6px;
+  color: #33302e;
+  font-size: 15px;
+}
+
+.activity-item p,
+.activity-item span {
+  color: #77716b;
+  font-size: 13px;
+}
+
 </style>
+
