@@ -79,6 +79,35 @@
         </div>
       </div>
     </section>
+
+    <!-- Aktivitas terakhir -->
+    <section class="content-card">
+      <h3>Aktivitas Terakhir</h3>
+
+      <div class="activity-item">
+        <div>
+          <h4>Belajar Pemrograman Web</h4>
+          <p>Mempelajari materi Vue.js</p>
+        </div>
+        <span>Hari ini</span>
+      </div>
+
+      <div class="activity-item">
+        <div>
+          <h4>Mengerjakan tugas Basis Data</h4>
+          <p>Mempelajari query SQL</p>
+        </div>
+        <span>Kemarin</span>
+      </div>
+
+      <div class="activity-item">
+        <div>
+          <h4>Belajar Jaringan Komputer</h4>
+          <p>Mempelajari konfigurasi jaringan</p>
+        </div>
+        <span>2 hari lalu</span>
+      </div>
+    </section>
   </div>
 </template>
 
