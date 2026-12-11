@@ -46,14 +46,14 @@ import { RouterLink } from 'vue-router'
   min-height: 100vh;
   padding: 24px 16px;
   background: #ffffff;
-  border-right: 1px solid #e8e5e1;
+  border-right: 1px solid #eee8e7;
   display: flex;
   flex-direction: column;
 }
 
 .logo {
   padding: 8px 12px 32px;
-  color: #b85c5c;
+  color: #922f3d;
 }
 
 .menu {
@@ -65,14 +65,14 @@ import { RouterLink } from 'vue-router'
 .menu-item {
   padding: 12px;
   border-radius: 8px;
-  color: #77716b;
+  color: #665b59;
   text-decoration: none;
 }
 
 .menu-item:hover,
 .menu-item.router-link-active {
-  background: #f9eeee;
-  color: #b85c5c;
+  background: #f7e9ea;
+  color: #922f3d;
 }
 
 .logout-button {
@@ -80,8 +80,12 @@ import { RouterLink } from 'vue-router'
   padding: 12px;
   border: none;
   border-radius: 8px;
-  background: #f3f1ef;
-  color: #77716b;
+  background: transparent;
+  color: #922f3d;
   cursor: pointer;
+}
+
+.logout-button:hover {
+  background: #f7e9ea;
 }
 </style>

@@ -35,7 +35,7 @@
   align-items: center;
   justify-content: flex-end;
   background: #ffffff;
-  border-bottom: 1px solid #e8e5e1;
+  border-bottom: 1px solid #eee8e7;
 }
 
 .header-actions {
@@ -60,7 +60,7 @@
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: #b85c5c;
+  background: #922f3d;
 }
 
 .profile {
@@ -77,8 +77,8 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: #f3e5e5;
-  color: #b85c5c;
+  background: #f7e9ea;
+  color: #922f3d;
   font-weight: 600;
 }
 </style>

@@ -126,7 +126,7 @@
 .welcome-card {
   padding: 28px;
   border-radius: 12px;
-  background: #f8f4f2;
+  background: #f5e9eb;
 }
 
 .welcome-card h2 {
@@ -151,7 +151,7 @@
   gap: 16px;
   padding: 24px;
   background: #ffffff;
-  border: 1px solid #e8e5e1;
+  border: 1px solid #eee8e7;
   border-radius: 12px;
 }
 
@@ -162,8 +162,8 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: #f8eeee;
-  color: #b85c5c;
+  background: #f7e9ea;
+  color: #922f3d;
   font-size: 24px;
 }
 
@@ -182,7 +182,7 @@
 .content-card {
   padding: 24px;
   background: #ffffff;
-  border: 1px solid #e8e5e1;
+  border: 1px solid #eee8e7;
   border-radius: 12px;
 }
 
@@ -197,7 +197,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 16px 0;
-  border-bottom: 1px solid #e8e5e1;
+  border-bottom: 1px solid #eee8e7;
 }
 
 .activity-item:last-child {
