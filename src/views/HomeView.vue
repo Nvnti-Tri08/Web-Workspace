@@ -216,5 +216,56 @@
   font-size: 13px;
 }
 
+/* Tampilan tablet dan HP */
+@media (max-width: 768px) {
+  .dashboard {
+    width: 100%;
+    min-width: 0;
+    gap: 20px;
+  }
+
+  .dashboard h1 {
+    font-size: 24px;
+  }
+
+  .welcome-card {
+    padding: 20px;
+  }
+
+  .welcome-card h2 {
+    font-size: 22px;
+  }
+
+  .summary {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .summary-card {
+    padding: 18px;
+  }
+
+  .dashboard-content {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .content-card {
+    min-width: 0;
+    padding: 18px;
+  }
+
+  .activity-item {
+    align-items: flex-start;
+  }
+
+  .activity-item > div {
+    min-width: 0;
+  }
+
+  .activity-item span {
+    flex-shrink: 0;
+  }
+}
 </style>
 

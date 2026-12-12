@@ -81,4 +81,26 @@
   color: #922f3d;
   font-weight: 600;
 }
+
+@media (max-width: 768px) {
+  .header {
+    width: 100%;
+    height: 64px;
+    padding: 0 16px;
+    box-sizing: border-box;
+  }
+
+  .header-actions {
+    gap: 18px;
+  }
+
+  .profile {
+    gap: 8px;
+  }
+
+  .profile-avatar {
+    width: 34px;
+    height: 34px;
+  }
+}
 </style>
