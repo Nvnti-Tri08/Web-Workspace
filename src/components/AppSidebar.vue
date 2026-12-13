@@ -2,8 +2,10 @@
 import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
 
+// Menyimpan kondisi buka atau tutup menu
 const isMenuOpen = ref(false)
 
+// menutup menu navigasi
 function closeMenu() {
   isMenuOpen.value = false
 }
@@ -11,6 +13,7 @@ function closeMenu() {
 
 <template>
   <aside class="sidebar">
+    <!-- Header sidebar: tombol hamburger dan logo -->
     <div class="sidebar-header">
       <button
         type="button"
@@ -26,6 +29,7 @@ function closeMenu() {
       <h2 class="logo">Study Planner</h2>
     </div>
 
+    <!-- Lapisan untuk menutup menu -->
     <button
       v-if="isMenuOpen"
       type="button"
@@ -34,6 +38,7 @@ function closeMenu() {
       @click="closeMenu"
     ></button>
 
+    <!-- Menampilkan daftar navigasi -->
     <nav
       id="sidebar-menu"
       class="menu"
@@ -71,6 +76,7 @@ function closeMenu() {
 </template>
 
 <style scoped>
+/* Mengatur tampilan dasar sidebar */
 .sidebar {
   display: flex;
   flex-direction: column;
@@ -78,11 +84,11 @@ function closeMenu() {
   width: 250px;
   min-height: 100vh;
   padding: 24px 16px;
-  box-sizing: border-box;
   background: #ffffff;
   border-right: 1px solid #eee8e7;
 }
 
+/* Mengatur header dan logo sidebar */
 .sidebar-header {
   padding: 8px 12px 32px;
 }
@@ -93,6 +99,7 @@ function closeMenu() {
   font-size: 22px;
 }
 
+/* Mengatur menu navigasi */
 .menu {
   display: flex;
   flex-direction: column;
@@ -113,6 +120,7 @@ function closeMenu() {
   color: #922f3d;
 }
 
+/* Mengatur tombol logout */
 .logout-button {
   margin-top: auto;
   padding: 12px;
@@ -128,21 +136,18 @@ function closeMenu() {
   background: #f7e9ea;
 }
 
-.menu-toggle {
-  display: none;
-}
-
+/* Mengatur tombol hamburger dan overlay */
+.menu-toggle,
 .menu-overlay {
   display: none;
 }
 
-/* Tampilan HP dan tablet */
+/* Tampilan responsif */
 @media (max-width: 768px) {
   .sidebar {
     width: 100%;
     min-height: auto;
     padding: 16px;
-    box-sizing: border-box;
     border-right: none;
     border-bottom: 1px solid #eee8e7;
   }
@@ -164,6 +169,7 @@ function closeMenu() {
     white-space: nowrap;
   }
 
+  /* Menampilkan tombol hamburger */
   .menu-toggle {
     display: flex;
     flex-shrink: 0;
@@ -180,6 +186,7 @@ function closeMenu() {
     cursor: pointer;
   }
 
+  /* Menampilkan overlay */
   .menu-overlay {
     display: block;
     position: fixed;
@@ -192,6 +199,7 @@ function closeMenu() {
     background: rgba(0, 0, 0, 0.35);
   }
 
+  /* Mengatur menu agar muncul dari kiri */
   .menu {
     position: fixed;
     top: 0;
@@ -211,6 +219,7 @@ function closeMenu() {
     transition: transform 0.25s ease;
   }
 
+  /* Menampilkan menu ketika dibuka */
   .menu.is-open {
     transform: translateX(0);
   }
