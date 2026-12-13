@@ -211,7 +211,6 @@ function closeMenu() {
     width: 260px;
     max-width: 80%;
     padding: 24px 16px;
-    box-sizing: border-box;
     background: #ffffff;
     box-shadow: 4px 0 16px rgba(0, 0, 0, 0.12);
     overflow-y: auto;
