@@ -5,12 +5,13 @@ import AppHeader from './components/AppHeader.vue'
 </script>
 
 <template>
+  <!-- Layout utama aplikasi -->
   <div class="app-layout">
     <AppSidebar />
-
+    <!-- Konten utama -->
     <div class="main-content">
       <AppHeader />
-
+      <!-- Menampilkan halaman berdasarkan route -->
       <main class="page-content">
         <RouterView />
       </main>
@@ -19,7 +20,8 @@ import AppHeader from './components/AppHeader.vue'
 </template>
 
 <style scoped>
-:global(*) {
+:global(*) /* Mengatur semua elemen */
+{
   box-sizing: border-box;
 }
 
@@ -31,22 +33,30 @@ import AppHeader from './components/AppHeader.vue'
   min-height: 100%;
 }
 
-.app-layout {
+/* Mengatur layout utama */
+.app-layout 
+{
   display: flex;
   min-height: 100vh;
   background: #ffffff;
 }
 
-.main-content {
+/* Mengatur area konten utama */
+.main-content 
+{
   flex: 1;
   min-width: 0;
 }
 
-.page-content {
+/* Mengatur jarak isi halaman */
+.page-content 
+{
   padding: 32px;
 }
 
-@media (max-width: 768px) {
+/* Mengatur tampilan untuk layar kecil */
+@media (max-width: 768px) 
+{
   .app-layout {
     flex-direction: column;
   }
