@@ -1,8 +1,9 @@
 <template>
+  <!-- Halaman utama Dashboard -->
   <div class="dashboard">
     <h1>Dashboard</h1>
 
-    <!-- Sapaan pengguna -->
+    <!-- Sapaan dan informasi untuk pengguna -->
     <section class="welcome-card">
       <div>
         <h2>Selamat datang, Asa!</h2>
@@ -10,8 +11,9 @@
       </div>
     </section>
 
-    <!-- Ringkasan -->
+    <!-- Menampilkan ringkasan data belajar -->
     <section class="summary">
+      <!-- Ringkasan jumlah mata kuliah -->
       <div class="summary-card">
         <div class="summary-icon">▣</div>
         <div>
@@ -20,6 +22,7 @@
         </div>
       </div>
 
+      <!-- Ringkasan jumlah tugas -->
       <div class="summary-card">
         <div class="summary-icon">✓</div>
         <div>
@@ -28,6 +31,7 @@
         </div>
       </div>
 
+      <!-- Ringkasan jadwal hari ini -->
       <div class="summary-card">
         <div class="summary-icon">▦</div>
         <div>
@@ -37,8 +41,9 @@
       </div>
     </section>
 
-    <!-- Jadwal dan tugas -->
+    <!-- Menampilkan jadwal belajar dan tugas terdekat -->
     <section class="dashboard-content">
+      <!-- Daftar jadwal belajar -->
       <div class="content-card">
         <h3>Jadwal Belajar</h3>
 
@@ -59,6 +64,7 @@
         </div>
       </div>
 
+      <!-- Daftar tugas yang paling dekat -->
       <div class="content-card">
         <h3>Tugas Terdekat</h3>
 
@@ -80,7 +86,7 @@
       </div>
     </section>
 
-    <!-- Aktivitas terakhir -->
+    <!-- Menampilkan aktivitas belajar sebelumnya -->
     <section class="content-card">
       <h3>Aktivitas Terakhir</h3>
 
@@ -112,39 +118,46 @@
 </template>
 
 <style scoped>
+/* Mengatur susunan utama Dashboard */
 .dashboard {
   display: flex;
   flex-direction: column;
   gap: 24px;
 }
 
+/* Mengatur judul Dashboard */
 .dashboard h1 {
   font-size: 28px;
   color: #33302e;
 }
 
+/* Mengatur kartu sapaan pengguna */
 .welcome-card {
   padding: 28px;
   border-radius: 12px;
   background: #f5e9eb;
 }
 
+/* Mengatur judul pada kartu sapaan */
 .welcome-card h2 {
   margin-bottom: 8px;
   color: #33302e;
 }
 
+/* Mengatur warna teks informasi */
 .welcome-card p,
 .summary-card p {
   color: #77716b;
 }
 
+/* Mengatur susunan kartu ringkasan */
 .summary {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 16px;
 }
 
+/* Mengatur tampilan setiap kartu ringkasan */
 .summary-card {
   display: flex;
   align-items: center;
@@ -155,6 +168,7 @@
   border-radius: 12px;
 }
 
+/* Mengatur tampilan ikon ringkasan */
 .summary-icon {
   width: 48px;
   height: 48px;
@@ -167,18 +181,21 @@
   font-size: 24px;
 }
 
+/* Mengatur angka pada kartu ringkasan */
 .summary-card h2 {
   margin-bottom: 4px;
   color: #33302e;
   font-size: 26px;
 }
 
+/* Mengatur susunan bagian jadwal dan tugas */
 .dashboard-content {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 20px;
 }
 
+/* Mengatur tampilan kartu informasi */
 .content-card {
   padding: 24px;
   background: #ffffff;
@@ -186,11 +203,13 @@
   border-radius: 12px;
 }
 
+/* Mengatur judul kartu informasi */
 .content-card h3 {
   margin-bottom: 20px;
   color: #33302e;
 }
 
+/* Mengatur susunan setiap item aktivitas */
 .activity-item {
   display: flex;
   align-items: center;
@@ -200,23 +219,26 @@
   border-bottom: 1px solid #eee8e7;
 }
 
+/* Menghilangkan garis pada item aktivitas terakhir */
 .activity-item:last-child {
   border-bottom: none;
 }
 
+/* Mengatur judul aktivitas */
 .activity-item h4 {
   margin-bottom: 6px;
   color: #33302e;
   font-size: 15px;
 }
 
+/* Mengatur teks dan waktu aktivitas */
 .activity-item p,
 .activity-item span {
   color: #77716b;
   font-size: 13px;
 }
 
-/* Tampilan tablet dan HP */
+/* Mengatur tampilan Dashboard pada tablet dan HP */
 @media (max-width: 768px) {
   .dashboard {
     width: 100%;
@@ -236,6 +258,7 @@
     font-size: 22px;
   }
 
+  /* Menampilkan kartu ringkasan dalam satu kolom */
   .summary {
     grid-template-columns: 1fr;
     gap: 12px;
@@ -245,6 +268,7 @@
     padding: 18px;
   }
 
+  /* Menampilkan jadwal dan tugas dalam satu kolom */
   .dashboard-content {
     grid-template-columns: 1fr;
     gap: 16px;
@@ -268,4 +292,3 @@
   }
 }
 </style>
-
