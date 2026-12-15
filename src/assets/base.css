@@ -1,3 +1,4 @@
+/* Pengaturan dasar tampilan aplikasi */
 :root {
   font-family: Arial, Helvetica, sans-serif;
   color: #3f3932;
@@ -7,17 +8,20 @@
   -webkit-font-smoothing: antialiased;
 }
 
+/* Mengatur ukuran dan jarak dasar semua elemen */
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
+/* Mengatur ukuran minimal halaman */
 body {
   min-width: 320px;
   min-height: 100vh;
 }
 
+/* Menyamakan font elemen form dengan font aplikasi */
 button,
 input,
 textarea,
