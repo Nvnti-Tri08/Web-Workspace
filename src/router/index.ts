@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
+import SubjectsView from '../views/SubjectsView.vue'
 
 // Mengatur navigasi halaman aplikasi
 const router = createRouter({
@@ -12,6 +13,12 @@ const router = createRouter({
       path: '/',
       name: 'dashboard',
       component: HomeView,
+    },
+    {
+      // Halaman untuk menampilkan daftar mata kuliah
+      path: '/subjects',
+      name: 'subjects',
+      component: SubjectsView,
     },
   ],
 })
