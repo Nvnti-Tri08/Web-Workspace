@@ -1,3 +1,4 @@
+
 <script setup lang="ts">
 import { ref } from 'vue'
 
@@ -10,6 +11,18 @@ const subjectName = ref('')
 // Menyimpan sementara deskripsi mata kuliah yang diinput
 const subjectDescription = ref('')
 
+// Menyimpan pesan kesalahan saat input belum sesuai
+const errorMessage = ref('')
+
+// Menyimpan daftar mata kuliah sementara
+const subjects = ref<
+  {
+    id: number
+    name: string
+    description: string
+  }[]
+>([])
+
 // Fungsi untuk membuka form tambah mata kuliah
 function openForm() {
   showForm.value = true
@@ -20,6 +33,29 @@ function closeForm() {
   showForm.value = false
   subjectName.value = ''
   subjectDescription.value = ''
+  errorMessage.value = ''
+}
+
+// Fungsi untuk menyimpan mata kuliah ke daftar sementara
+function saveSubject() {
+  // Menghapus spasi berlebih dari input nama
+  const name = subjectName.value.trim()
+
+  // Memeriksa apakah nama mata kuliah sudah diisi
+  if (!name) {
+    errorMessage.value = 'Nama mata kuliah harus diisi.'
+    return
+  }
+
+  // Menambahkan mata kuliah baru ke dalam daftar
+  subjects.value.push({
+    id: Date.now(),
+    name: name,
+    description: subjectDescription.value.trim(),
+  })
+
+  // Menutup form setelah data berhasil ditambahkan
+  closeForm()
 }
 </script>
 
@@ -40,24 +76,24 @@ function closeForm() {
       </button>
     </div>
 
-    <!-- Form hanya ditampilkan jika showForm bernilai true -->
+    <!-- Form ditampilkan jika showForm bernilai true -->
     <div v-if="showForm" class="form-card">
       <!-- Judul form tambah mata kuliah -->
       <h3>Tambah Mata Kuliah</h3>
 
       <!-- Form untuk mengisi data mata kuliah -->
-      <!-- .prevent mencegah halaman melakukan submit secara otomatis -->
-      <form @submit.prevent>
+      <form @submit.prevent="saveSubject">
         <!-- Kelompok input untuk nama mata kuliah -->
         <div class="form-group">
           <label for="subject-name">Nama Mata Kuliah</label>
 
-          <!-- v-model menghubungkan input dengan variabel subjectName -->
+          <!-- Menghubungkan input dengan variabel subjectName -->
           <input
             id="subject-name"
             v-model="subjectName"
             type="text"
             placeholder="Contoh: Pemrograman Web"
+            required
           />
         </div>
 
@@ -65,7 +101,7 @@ function closeForm() {
         <div class="form-group">
           <label for="subject-description">Deskripsi (Opsional)</label>
 
-          <!-- v-model menghubungkan textarea dengan variabel subjectDescription -->
+          <!-- Menghubungkan textarea dengan variabel subjectDescription -->
           <textarea
             id="subject-description"
             v-model="subjectDescription"
@@ -73,6 +109,11 @@ function closeForm() {
             rows="3"
           ></textarea>
         </div>
+
+        <!-- Menampilkan pesan kesalahan jika nama belum diisi -->
+        <p v-if="errorMessage" class="error-message">
+          {{ errorMessage }}
+        </p>
 
         <!-- Pembungkus tombol batal dan simpan -->
         <div class="form-actions">
@@ -85,8 +126,7 @@ function closeForm() {
             Batal
           </button>
 
-          <!-- Tombol untuk mengirim form -->
-          <!-- Saat ini belum ada fungsi penyimpanan data -->
+          <!-- Tombol untuk menjalankan fungsi penyimpanan -->
           <button type="submit" class="save-button">
             Simpan
           </button>
@@ -94,13 +134,33 @@ function closeForm() {
       </form>
     </div>
 
-    <!-- Tampilan kosong muncul jika form tidak sedang ditampilkan -->
-    <div v-else class="empty-state">
-      <!-- Judul ketika belum ada mata kuliah -->
+    <!-- Tampilan kosong jika belum ada mata kuliah dan form tertutup -->
+    <div v-else-if="subjects.length === 0" class="empty-state">
       <h3>Belum ada mata kuliah</h3>
-
-      <!-- Pesan untuk mengajak pengguna menambahkan mata kuliah -->
       <p>Tambahkan mata kuliah untuk mulai mengatur kegiatan belajarmu.</p>
+    </div>
+
+    <!-- Menampilkan daftar mata kuliah jika sudah ada data -->
+    <div v-else class="subject-list">
+      <!-- Mengulang tampilan kartu untuk setiap mata kuliah -->
+      <div
+        v-for="subject in subjects"
+        :key="subject.id"
+        class="subject-card"
+      >
+        <!-- Menampilkan nama mata kuliah -->
+        <h3>{{ subject.name }}</h3>
+
+        <!-- Menampilkan deskripsi jika tersedia -->
+        <p v-if="subject.description">
+          {{ subject.description }}
+        </p>
+
+        <!-- Pesan jika mata kuliah tidak memiliki deskripsi -->
+        <p v-else class="no-description">
+          Belum ada deskripsi.
+        </p>
+      </div>
     </div>
   </section>
 </template>
@@ -187,6 +247,13 @@ function closeForm() {
   border-color: #922f3d;
 }
 
+/* Mengatur tampilan pesan kesalahan */
+.error-message {
+  margin-bottom: 16px;
+  color: #c0392b;
+  font-size: 14px;
+}
+
 /* Mengatur posisi tombol batal dan simpan */
 .form-actions {
   display: flex;
@@ -215,6 +282,39 @@ function closeForm() {
   color: #ffffff;
 }
 
+/* Mengatur daftar kartu mata kuliah */
+.subject-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+/* Mengatur tampilan setiap kartu mata kuliah */
+.subject-card {
+  padding: 20px;
+  border: 1px solid #eee8e7;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+/* Mengatur nama mata kuliah pada kartu */
+.subject-card h3 {
+  color: #33302e;
+  font-size: 17px;
+}
+
+/* Mengatur deskripsi mata kuliah pada kartu */
+.subject-card p {
+  margin-top: 8px;
+  color: #77716b;
+  font-size: 14px;
+}
+
+/* Mengatur teks ketika deskripsi belum tersedia */
+.subject-card .no-description {
+  font-style: italic;
+}
+
 /* Mengatur tampilan ketika belum ada data mata kuliah */
 .empty-state {
   padding: 48px 24px;
@@ -224,13 +324,13 @@ function closeForm() {
   text-align: center;
 }
 
-/* Mengatur tampilan judul pada kondisi kosong */
+/* Mengatur judul pada kondisi kosong */
 .empty-state h3 {
   color: #33302e;
   font-size: 18px;
 }
 
-/* Mengatur tampilan deskripsi pada kondisi kosong */
+/* Mengatur deskripsi pada kondisi kosong */
 .empty-state p {
   margin-top: 8px;
   color: #77716b;
