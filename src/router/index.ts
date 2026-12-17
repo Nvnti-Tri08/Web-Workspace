@@ -1,6 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import SubjectsView from '../views/SubjectsView.vue'
+// Mengimpor halaman login dan registrasi
+import LoginView from '../views/LoginView.vue'
+import RegisterView from '../views/RegisterView.vue'
 
 // Mengatur navigasi halaman aplikasi
 const router = createRouter({
@@ -19,6 +22,18 @@ const router = createRouter({
       path: '/subjects',
       name: 'subjects',
       component: SubjectsView,
+    },
+    {
+      // Halaman untuk masuk ke akun
+      path: '/login',
+      name: 'login',
+      component: LoginView,
+    },
+    {
+      // Halaman untuk membuat akun baru
+      path: '/register',
+      name: 'register',
+      component: RegisterView,
     },
   ],
 })

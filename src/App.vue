@@ -1,16 +1,27 @@
 <script setup lang="ts">
-import { RouterView } from 'vue-router'
+import { RouterView, useRoute } from 'vue-router'
 import AppSidebar from './components/AppSidebar.vue'
 import AppHeader from './components/AppHeader.vue'
+
+// Mengambil informasi halaman yang sedang dibuka
+const route = useRoute()
 </script>
 
 <template>
-  <!-- Layout utama aplikasi -->
-  <div class="app-layout">
+  <!-- Jika halaman login atau registrasi -->
+  <div v-if="route.path === '/login' || route.path === '/register'">
+    <RouterView />
+  </div>
+
+  <!-- Jika halaman utama aplikasi -->
+  <div v-else class="app-layout">
+    <!-- Menampilkan sidebar -->
     <AppSidebar />
-    <!-- Konten utama -->
+
+    <!-- Area konten utama -->
     <div class="main-content">
       <AppHeader />
+
       <!-- Menampilkan halaman berdasarkan route -->
       <main class="page-content">
         <RouterView />
