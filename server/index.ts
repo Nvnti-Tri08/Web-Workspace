@@ -1,4 +1,15 @@
+// Mengimpor Hono untuk membuat backend
 import { Hono } from 'hono'
+
+// Mengimpor fungsi untuk membandingkan data
+import { eq } from 'drizzle-orm'
+
+// Mengimpor koneksi database dan tabel pengguna
+import { createDb } from './db'
+import { users } from './db/schema'
+
+// Mengimpor fungsi hash password
+import { hashPassword } from './auth'
 
 // Membuat aplikasi backend menggunakan Hono
 const app = new Hono<{ Bindings: Env }>()
@@ -22,6 +33,70 @@ app.get('/api/db-check', async (c) => {
     pesan: 'Koneksi D1 berhasil!',
     hasil: result?.angka,
   })
+})
+
+// Menangani proses registrasi pengguna
+app.post('/api/register', async (c) => {
+  // Mengambil data yang dikirim dari halaman registrasi
+  const body = await c.req.json<{
+    name: string
+    email: string
+    password: string
+  }>()
+
+  // Mengambil data nama, email, dan password
+  const { name, email, password } = body
+
+  // Memeriksa apakah semua data sudah diisi
+  if (!name || !email || !password) {
+    return c.json(
+      { pesan: 'Semua data harus diisi.' },
+      400,
+    )
+  }
+
+  // Memeriksa format email sederhana
+  if (!email.includes('@') || !email.includes('.')) {
+    return c.json(
+      { pesan: 'Format email tidak valid.' },
+      400,
+    )
+  }
+
+  // Membuat koneksi ke database menggunakan Drizzle
+  const db = createDb(c.env.DB)
+
+  // Mencari pengguna berdasarkan email
+  const existingUser = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, email))
+    .limit(1)
+
+  // Memeriksa apakah email sudah digunakan
+  if (existingUser.length > 0) {
+    return c.json(
+      { pesan: 'Email sudah terdaftar.' },
+      409,
+    )
+  }
+  
+  // Mengubah password menjadi hash sebelum disimpan
+  const hashedPassword = await hashPassword(password)
+
+  // Menyimpan data pengguna baru ke database
+  await db.insert(users).values({
+    id: crypto.randomUUID(),
+    name,
+    email,
+    password: hashedPassword,
+  })
+
+  // Mengirim pesan jika registrasi berhasil
+  return c.json(
+    { pesan: 'Registrasi berhasil.' },
+    201,
+  )
 })
 
 // Menjadikan aplikasi Hono sebagai backend yang digunakan Cloudflare Worker
