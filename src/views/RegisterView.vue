@@ -6,6 +6,60 @@ import { RouterLink } from 'vue-router'
 const name = ref('')
 const email = ref('')
 const password = ref('')
+// Menyimpan status proses registrasi
+const isLoading = ref(false)
+// Menyimpan pesan hasil registrasi
+const message = ref('')
+// Menyimpan status keberhasilan registrasi
+const isSuccess = ref(false)
+
+// Menangani proses registrasi pengguna
+async function register() {
+  // Mengaktifkan status loading
+  isLoading.value = true
+
+  // Mengosongkan pesan sebelumnya
+  message.value = ''
+
+  try {
+    // Mengirim data registrasi ke backend
+    const response = await fetch('/api/register', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        name: name.value,
+        email: email.value,
+        password: password.value,
+      }),
+    })
+
+    // Mengambil hasil respons dari backend
+    const result = await response.json()
+
+    // Memeriksa apakah registrasi berhasil
+    if (!response.ok) {
+      throw new Error(result.pesan || 'Registrasi gagal.')
+    }
+
+    // Menampilkan pesan berhasil
+    isSuccess.value = true
+    message.value = result.pesan
+
+  } catch (error) {
+    // Menampilkan pesan jika terjadi kesalahan
+    isSuccess.value = false
+    message.value =
+      error instanceof Error
+        ? error.message
+        : 'Terjadi kesalahan.'
+
+  } finally {
+    // Menonaktifkan status loading
+    isLoading.value = false
+  }
+}
 </script>
 
 <template>
@@ -20,7 +74,7 @@ const password = ref('')
       </div>
 
       <!-- Form untuk memasukkan data registrasi -->
-      <form @submit.prevent>
+      <form @submit.prevent="register">
         <!-- Kelompok input nama -->
         <div class="form-group">
           <label for="name">Nama Lengkap</label>
@@ -57,9 +111,22 @@ const password = ref('')
           />
         </div>
 
+        <!-- Menampilkan pesan hasil registrasi -->
+        <p
+          v-if="message"
+          class="register-message"
+          :class="{ success: isSuccess, error: !isSuccess }"
+        >
+          {{ message }}
+        </p>
+
         <!-- Tombol untuk mengirim data registrasi -->
-        <button type="submit" class="register-button">
-          Daftar
+        <button
+          type="submit"
+          class="register-button"
+          :disabled="isLoading"
+        >
+          {{ isLoading ? 'Sedang mendaftar...' : 'Daftar' }}
         </button>
       </form>
 
@@ -163,5 +230,28 @@ const password = ref('')
 .login-link a {
   color: #922f3d;
   text-decoration: none;
+}
+
+/* Mengatur tampilan pesan registrasi */
+.register-message {
+  margin-bottom: 16px;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* Pesan ketika registrasi berhasil */
+.register-message.success {
+  color: #198754;
+}
+
+/* Pesan ketika registrasi gagal */
+.register-message.error {
+  color: #dc3545;
+}
+
+/* Mengatur tombol ketika proses registrasi berjalan */
+.register-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 </style>
