@@ -51,6 +51,12 @@ async function login() {
     isSuccess.value = true
     message.value = result.pesan
 
+    // Menyimpan informasi pengguna yang berhasil login
+    localStorage.setItem(
+      'study-planner-user',
+      JSON.stringify(result.user),
+    )
+
     // Mengarahkan pengguna ke Dashboard
     await router.push('/')
   } catch (error) {

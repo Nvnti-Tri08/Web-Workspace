@@ -38,5 +38,28 @@ const router = createRouter({
   ],
 })
 
+// Memeriksa session sebelum pengguna berpindah halaman
+router.beforeEach((to) => {
+  // Mengambil informasi pengguna dari localStorage
+  const user = localStorage.getItem('study-planner-user')
+
+  // Memeriksa apakah halaman membutuhkan login
+  const isLoginRequired =
+    to.path === '/' || to.path === '/subjects'
+
+  // Mengarahkan pengguna ke login jika belum login
+  if (isLoginRequired && !user) {
+    return '/login'
+  }
+
+  // Mengarahkan pengguna ke Dashboard jika sudah login
+  if (
+    (to.path === '/login' || to.path === '/register') &&
+    user
+  ) {
+    return '/'
+  }
+})
+
 // Mengekspor router agar bisa digunakan di file lain
 export default router
