@@ -1,13 +1,27 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 
+// Menggunakan router untuk berpindah halaman
+const router = useRouter()
 // Menyimpan kondisi buka atau tutup menu
 const isMenuOpen = ref(false)
 
 // menutup menu navigasi
 function closeMenu() {
   isMenuOpen.value = false
+}
+
+// Menangani proses logout pengguna
+function logout() {
+  // Menghapus informasi pengguna dari localStorage
+  localStorage.removeItem('study-planner-user')
+
+  // Menutup menu navigasi
+  closeMenu()
+
+  // Mengarahkan pengguna ke halaman login
+  router.push('/login')
 }
 </script>
 
@@ -68,7 +82,12 @@ function closeMenu() {
         Profil
       </RouterLink>
 
-      <button type="button" class="logout-button">
+      <!-- Tombol untuk keluar dari akun -->
+      <button
+        type="button"
+        class="logout-button"
+        @click="logout"
+      >
         Logout
       </button>
     </nav>
