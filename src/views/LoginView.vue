@@ -1,9 +1,70 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+
+// Menggunakan router untuk berpindah halaman
+const router = useRouter()
 
 // Menyimpan email dan password yang dimasukkan pengguna
 const email = ref('')
 const password = ref('')
+
+// Menyimpan status proses login
+const isLoading = ref(false)
+
+// Menyimpan pesan hasil login
+const message = ref('')
+
+// Menyimpan status keberhasilan login
+const isSuccess = ref(false)
+
+// Menangani proses login pengguna
+async function login() {
+  // Mengaktifkan status loading
+  isLoading.value = true
+
+  // Mengosongkan pesan sebelumnya
+  message.value = ''
+
+  try {
+    // Mengirim email dan password ke backend
+    const response = await fetch('/api/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        email: email.value,
+        password: password.value,
+      }),
+    })
+
+    // Mengambil hasil respons dari backend
+    const result = await response.json()
+
+    // Memeriksa apakah login berhasil
+    if (!response.ok) {
+      throw new Error(result.pesan || 'Login gagal.')
+    }
+
+    // Menampilkan pesan berhasil
+    isSuccess.value = true
+    message.value = result.pesan
+
+    // Mengarahkan pengguna ke Dashboard
+    await router.push('/')
+  } catch (error) {
+    // Menampilkan pesan jika login gagal
+    isSuccess.value = false
+    message.value =
+      error instanceof Error
+        ? error.message
+        : 'Terjadi kesalahan.'
+  } finally {
+    // Menonaktifkan status loading
+    isLoading.value = false
+  }
+}
 </script>
 
 <template>
@@ -18,7 +79,7 @@ const password = ref('')
       </div>
 
       <!-- Form untuk memasukkan data login -->
-      <form @submit.prevent>
+      <form @submit.prevent="login">
         <!-- Kelompok input email -->
         <div class="form-group">
           <label for="email">Email</label>
@@ -43,9 +104,22 @@ const password = ref('')
           />
         </div>
 
+        <!-- Menampilkan pesan hasil login -->
+        <p
+          v-if="message"
+          class="login-message"
+          :class="{ success: isSuccess, error: !isSuccess }"
+        >
+          {{ message }}
+        </p>
+
         <!-- Tombol untuk mengirim data login -->
-        <button type="submit" class="login-button">
-          Masuk
+        <button
+          type="submit"
+          class="login-button"
+          :disabled="isLoading"
+        >
+          {{ isLoading ? 'Loading...' : 'Masuk' }}
         </button>
       </form>
 
@@ -149,5 +223,28 @@ const password = ref('')
 .register-link a {
   color: #922f3d;
   text-decoration: none;
+}
+
+/* Mengatur tampilan pesan login */
+.login-message {
+  margin-bottom: 16px;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* Pesan ketika login berhasil */
+.login-message.success {
+  color: #198754;
+}
+
+/* Pesan ketika login gagal */
+.login-message.error {
+  color: #dc3545;
+}
+
+/* Mengatur tombol ketika proses login berjalan */
+.login-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 </style>

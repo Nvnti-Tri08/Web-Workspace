@@ -8,8 +8,8 @@ import { eq } from 'drizzle-orm'
 import { createDb } from './db'
 import { users } from './db/schema'
 
-// Mengimpor fungsi hash password
-import { hashPassword } from './auth'
+// Mengimpor fungsi untuk mengelola password
+import { hashPassword, verifyPassword } from './auth'
 
 // Membuat aplikasi backend menggunakan Hono
 const app = new Hono<{ Bindings: Env }>()
@@ -97,6 +97,69 @@ app.post('/api/register', async (c) => {
     { pesan: 'Registrasi berhasil.' },
     201,
   )
+})
+
+// Menangani proses login pengguna
+app.post('/api/login', async (c) => {
+  // Mengambil email dan password dari halaman login
+  const body = await c.req.json<{
+    email: string
+    password: string
+  }>()
+
+  const { email, password } = body
+
+  // Memeriksa apakah email dan password sudah diisi
+  if (!email || !password) {
+    return c.json(
+      { pesan: 'Email dan password harus diisi.' },
+      400,
+    )
+  }
+
+  // Membuat koneksi ke database
+  const db = createDb(c.env.DB)
+
+  // Mencari akun berdasarkan email
+  const result = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, email))
+    .limit(1)
+
+  // Memeriksa apakah akun ditemukan
+  const user = result[0]
+
+  if (!user) {
+    return c.json(
+      { pesan: 'Email atau password salah.' },
+      401,
+    )
+  }
+
+  // Memeriksa kecocokan password dengan hash di database
+  const passwordMatch = await verifyPassword(
+    password,
+    user.password,
+  )
+
+  // Menolak login jika password tidak cocok
+  if (!passwordMatch) {
+    return c.json(
+      { pesan: 'Email atau password salah.' },
+      401,
+    )
+  }
+
+  // Mengirim data pengguna jika login berhasil
+  return c.json({
+    pesan: 'Login berhasil.',
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+    },
+  })
 })
 
 // Menjadikan aplikasi Hono sebagai backend yang digunakan Cloudflare Worker
