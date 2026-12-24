@@ -1,3 +1,27 @@
+<script setup lang="ts">
+// Mengambil data pengguna yang sedang login
+const savedUser = localStorage.getItem('study-planner-user')
+
+// Menyiapkan informasi profil pengguna
+let userName = 'Pengguna'
+
+// Membaca nama pengguna dari localStorage
+if (savedUser) {
+  try {
+    const user = JSON.parse(savedUser)
+
+    if (typeof user.name === 'string' && user.name.trim()) {
+      userName = user.name.trim()
+    }
+  } catch {
+    // Menggunakan nama default jika data tidak bisa dibaca
+  }
+}
+
+// Mengambil huruf pertama nama untuk avatar
+const userInitial = userName.charAt(0).toUpperCase()
+</script>
+
 <template>
   <!-- Header bagian atas aplikasi -->
   <header class="header">
@@ -25,10 +49,10 @@
         <span class="notification-dot"></span>
       </button>
 
-      <!-- Informasi profil pengguna -->
+      <!-- Menampilkan informasi profil pengguna -->
       <div class="profile">
-        <div class="profile-avatar">A</div>
-        <span>Asa</span>
+        <div class="profile-avatar">{{ userInitial }}</div>
+        <span>{{ userName }}</span>
       </div>
     </div>
   </header>
@@ -43,7 +67,7 @@
   align-items: center;
   justify-content: flex-end;
   background: #ffffff;
-  border-bottom: 1px solid #eee8e7;
+  border-bottom: 1px solid #e5e1dc;
 }
 
 /* Mengatur posisi dan jarak elemen header */
@@ -59,7 +83,7 @@
   display: flex;
   border: none;
   background: transparent;
-  color: #77716b;
+  color: #302b2a;
   cursor: pointer;
 }
 
@@ -71,7 +95,7 @@
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: #922f3d;
+  background: #5b1825;
 }
 
 /* Mengatur posisi informasi profil */
@@ -79,7 +103,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #33302e;
+  color: #302b2a;
 }
 
 /* Mengatur bentuk dan tampilan avatar */
@@ -90,8 +114,8 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: #f7e9ea;
-  color: #922f3d;
+  background: #5b1825;
+  color: #ffffff;
   font-weight: 600;
 }
 

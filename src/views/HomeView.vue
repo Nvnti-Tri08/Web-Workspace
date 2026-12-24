@@ -1,294 +1,209 @@
+<script setup lang="ts">
+// Mengambil informasi pengguna yang sedang login
+const savedUser = localStorage.getItem('study-planner-user')
+
+// Menyiapkan nama pengguna
+let userName = 'Pengguna'
+
+// Membaca nama pengguna dari localStorage
+if (savedUser) {
+  try {
+    const user = JSON.parse(savedUser)
+
+    if (typeof user.name === 'string' && user.name.trim()) {
+      userName = user.name.trim()
+    }
+  } catch {
+    // Menggunakan nama default jika data tidak bisa dibaca
+  }
+}
+
+// Menyiapkan pesan penyemangat
+const messages = [
+  'Tidak perlu terburu-buru. Setiap langkah kecil tetap berarti.',
+  'Percayalah pada dirimu sendiri dan kemampuanmu.',
+  'Hari ini adalah kesempatan baru untuk menjadi lebih baik.',
+  'Jangan menyerah hanya karena prosesnya terasa sulit.',
+  'Tidak harus sempurna, yang penting terus berusaha.',
+]
+
+// Memilih pesan secara acak
+const randomIndex = Math.floor(Math.random() * messages.length)
+const motivationMessage = messages[randomIndex]
+</script>
+
 <template>
   <!-- Halaman utama Dashboard -->
   <div class="dashboard">
-    <h1>Dashboard</h1>
 
-    <!-- Sapaan dan informasi untuk pengguna -->
-    <section class="welcome-card">
-      <div>
-        <h2>Selamat datang, Asa!</h2>
-        <p>Atur kegiatan belajarmu hari ini.</p>
+    <!-- Kartu sambutan dan ilustrasi -->
+    <section class="welcome-section">
+
+      <!-- Teks sambutan pengguna -->
+      <div class="welcome-text">
+        <span class="welcome-label">DASHBOARD</span>
+        <h1>Selamat datang, {{ userName }}!</h1>
+        <p>Mari mulai hari ini dengan langkah yang lebih terarah.</p>
       </div>
+
+      <!-- Ilustrasi kopi dan buku -->
+      <div class="illustration-area">
+        <img
+          src="/images/coffee-books.png"
+          alt="Ilustrasi kopi dan tumpukan buku"
+        />
+      </div>
+
     </section>
 
-    <!-- Menampilkan ringkasan data belajar -->
-    <section class="summary">
-      <!-- Ringkasan jumlah mata kuliah -->
-      <div class="summary-card">
-        <div class="summary-icon">▣</div>
-        <div>
-          <h2>0</h2>
-          <p>Mata Kuliah</p>
-        </div>
+    <!-- Kartu pesan penyemangat -->
+    <section class="motivation-card">
+      <div class="motivation-heading">
+        <span class="motivation-label">PESAN UNTUKMU</span>
+        <span class="sparkle">✦</span>
       </div>
 
-      <!-- Ringkasan jumlah tugas -->
-      <div class="summary-card">
-        <div class="summary-icon">✓</div>
-        <div>
-          <h2>0</h2>
-          <p>Tugas</p>
-        </div>
-      </div>
-
-      <!-- Ringkasan jadwal hari ini -->
-      <div class="summary-card">
-        <div class="summary-icon">▦</div>
-        <div>
-          <h2>0</h2>
-          <p>Jadwal Hari Ini</p>
-        </div>
-      </div>
+      <p>{{ motivationMessage }}</p>
     </section>
 
-    <!-- Menampilkan jadwal belajar dan tugas terdekat -->
-    <section class="dashboard-content">
-      <!-- Daftar jadwal belajar -->
-      <div class="content-card">
-        <h3>Jadwal Belajar</h3>
-
-        <div class="activity-item">
-          <div>
-            <h4>Pemrograman Web</h4>
-            <p>Belajar materi Vue.js</p>
-          </div>
-          <span>08.00</span>
-        </div>
-
-        <div class="activity-item">
-          <div>
-            <h4>Basis Data</h4>
-            <p>Mempelajari query SQL</p>
-          </div>
-          <span>10.00</span>
-        </div>
-      </div>
-
-      <!-- Daftar tugas yang paling dekat -->
-      <div class="content-card">
-        <h3>Tugas Terdekat</h3>
-
-        <div class="activity-item">
-          <div>
-            <h4>Laporan Jaringan</h4>
-            <p>Jaringan Komputer</p>
-          </div>
-          <span>12 Des</span>
-        </div>
-
-        <div class="activity-item">
-          <div>
-            <h4>Praktik SQL</h4>
-            <p>Basis Data</p>
-          </div>
-          <span>14 Des</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Menampilkan aktivitas belajar sebelumnya -->
-    <section class="content-card">
-      <h3>Aktivitas Terakhir</h3>
-
-      <div class="activity-item">
-        <div>
-          <h4>Belajar Pemrograman Web</h4>
-          <p>Mempelajari materi Vue.js</p>
-        </div>
-        <span>Hari ini</span>
-      </div>
-
-      <div class="activity-item">
-        <div>
-          <h4>Mengerjakan tugas Basis Data</h4>
-          <p>Mempelajari query SQL</p>
-        </div>
-        <span>Kemarin</span>
-      </div>
-
-      <div class="activity-item">
-        <div>
-          <h4>Belajar Jaringan Komputer</h4>
-          <p>Mempelajari konfigurasi jaringan</p>
-        </div>
-        <span>2 hari lalu</span>
-      </div>
-    </section>
   </div>
 </template>
 
 <style scoped>
-/* Mengatur susunan utama Dashboard */
+/* Mengatur halaman utama Dashboard */
 .dashboard {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 32px;
 }
 
-/* Mengatur judul Dashboard */
-.dashboard h1 {
-  font-size: 28px;
-  color: #33302e;
-}
-
-/* Mengatur kartu sapaan pengguna */
-.welcome-card {
-  padding: 28px;
-  border-radius: 12px;
-  background: #f5e9eb;
-}
-
-/* Mengatur judul pada kartu sapaan */
-.welcome-card h2 {
-  margin-bottom: 8px;
-  color: #33302e;
-}
-
-/* Mengatur warna teks informasi */
-.welcome-card p,
-.summary-card p {
-  color: #77716b;
-}
-
-/* Mengatur susunan kartu ringkasan */
-.summary {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-}
-
-/* Mengatur tampilan setiap kartu ringkasan */
-.summary-card {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 24px;
-  background: #ffffff;
-  border: 1px solid #eee8e7;
-  border-radius: 12px;
-}
-
-/* Mengatur tampilan ikon ringkasan */
-.summary-icon {
-  width: 48px;
-  height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: #f7e9ea;
-  color: #922f3d;
-  font-size: 24px;
-}
-
-/* Mengatur angka pada kartu ringkasan */
-.summary-card h2 {
-  margin-bottom: 4px;
-  color: #33302e;
-  font-size: 26px;
-}
-
-/* Mengatur susunan bagian jadwal dan tugas */
-.dashboard-content {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-}
-
-/* Mengatur tampilan kartu informasi */
-.content-card {
-  padding: 24px;
-  background: #ffffff;
-  border: 1px solid #eee8e7;
-  border-radius: 12px;
-}
-
-/* Mengatur judul kartu informasi */
-.content-card h3 {
-  margin-bottom: 20px;
-  color: #33302e;
-}
-
-/* Mengatur susunan setiap item aktivitas */
-.activity-item {
+/* Mengatur kartu sambutan */
+.welcome-section {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 16px 0;
-  border-bottom: 1px solid #eee8e7;
+  min-height: 280px;
+  padding: 36px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #45101b;
 }
 
-/* Menghilangkan garis pada item aktivitas terakhir */
-.activity-item:last-child {
-  border-bottom: none;
+/* Mengatur teks sambutan */
+.welcome-text {
+  position: relative;
+  z-index: 1;
+  max-width: 480px;
 }
 
-/* Mengatur judul aktivitas */
-.activity-item h4 {
-  margin-bottom: 6px;
-  color: #33302e;
-  font-size: 15px;
+/* Mengatur label Dashboard */
+.welcome-label {
+  position: relative;
+  top: -90px;
+  color: #f1dfe2;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
 }
 
-/* Mengatur teks dan waktu aktivitas */
-.activity-item p,
-.activity-item span {
-  color: #77716b;
-  font-size: 13px;
+/* Mengatur judul sambutan */
+.welcome-text h1 {
+  margin: 16px 0 10px;
+  color: #ffffff;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.3;
 }
 
-/* Mengatur tampilan Dashboard pada tablet dan HP */
+/* Mengatur teks pendukung sambutan */
+.welcome-text p {
+  color: #f1dfe2;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+/* Mengatur area ilustrasi */
+.illustration-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 320px;
+  height: 300px;
+  flex-shrink: 0;
+}
+
+/* Mengatur ukuran ilustrasi */
+.illustration-area img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Mengatur kartu pesan penyemangat */
+.motivation-card {
+  padding: 28px;
+  border: 1px solid #e5e1dc;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+/* Mengatur judul kartu pesan */
+.motivation-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+/* Mengatur label pesan */
+.motivation-label {
+  color: #5b1825;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+/* Mengatur dekorasi */
+.sparkle {
+  color: #5b1825;
+  font-size: 22px;
+}
+
+/* Mengatur isi pesan */
+.motivation-card p {
+  color: #302b2a;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.7;
+}
+
+/* Menyesuaikan tampilan pada layar HP */
 @media (max-width: 768px) {
   .dashboard {
-    width: 100%;
-    min-width: 0;
     gap: 20px;
   }
 
-  .dashboard h1 {
+  .welcome-section {
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: auto;
+    padding: 24px;
+  }
+
+  .welcome-text h1 {
     font-size: 24px;
   }
 
-  .welcome-card {
-    padding: 20px;
+  .illustration-area {
+    align-self: center;
+    width: 240px;
+    height: 230px;
   }
 
-  .welcome-card h2 {
-    font-size: 22px;
-  }
-
-  /* Menampilkan kartu ringkasan dalam satu kolom */
-  .summary {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  .summary-card {
-    padding: 18px;
-  }
-
-  /* Menampilkan jadwal dan tugas dalam satu kolom */
-  .dashboard-content {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-
-  .content-card {
-    min-width: 0;
-    padding: 18px;
-  }
-
-  .activity-item {
-    align-items: flex-start;
-  }
-
-  .activity-item > div {
-    min-width: 0;
-  }
-
-  .activity-item span {
-    flex-shrink: 0;
+  .motivation-card {
+    padding: 22px;
   }
 }
 </style>
