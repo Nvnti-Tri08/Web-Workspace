@@ -81,19 +81,29 @@ const userInitial = userName.charAt(0).toUpperCase()
 .notification-button {
   position: relative;
   display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
   border: none;
+  border-radius: 10px;
   background: transparent;
   color: #302b2a;
   cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+/* Memberikan efek saat tombol notifikasi diarahkan */
+.notification-button:hover {
+  background: #f1efeb;
 }
 
 /* Mengatur titik penanda notifikasi */
 .notification-dot {
   position: absolute;
-  top: -2px;
-  right: -2px;
-  width: 9px;
-  height: 9px;
+  top: 5px;
+  right: 5px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: #5b1825;
 }
@@ -104,6 +114,8 @@ const userInitial = userName.charAt(0).toUpperCase()
   align-items: center;
   gap: 12px;
   color: #302b2a;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 /* Mengatur bentuk dan tampilan avatar */
@@ -116,7 +128,8 @@ const userInitial = userName.charAt(0).toUpperCase()
   border-radius: 50%;
   background: #5b1825;
   color: #ffffff;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 700;
 }
 
 /* Mengatur tampilan header pada layar kecil */

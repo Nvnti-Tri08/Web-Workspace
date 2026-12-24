@@ -147,17 +147,18 @@ async function register() {
   align-items: center;
   min-height: 100vh;
   padding: 24px;
-  background: #ffffff;
+  background: #f1efeb;
 }
 
 /* Mengatur kotak utama form registrasi */
 .register-card {
   width: 100%;
   max-width: 420px;
-  padding: 32px;
-  border: 1px solid #eee8e7;
-  border-radius: 12px;
+  padding: 36px;
+  border: 1px solid #e5e1dc;
+  border-radius: 14px;
   background: #ffffff;
+  box-shadow: 0 8px 24px rgba(48, 43, 42, 0.05);
 }
 
 /* Mengatur judul dan deskripsi registrasi */
@@ -168,8 +169,9 @@ async function register() {
 
 /* Mengatur tampilan judul halaman */
 .register-header h1 {
-  color: #922f3d;
+  color: #5b1825;
   font-size: 26px;
+  font-weight: 800;
 }
 
 /* Mengatur tampilan deskripsi halaman */
@@ -188,34 +190,46 @@ async function register() {
 .form-group label {
   display: block;
   margin-bottom: 8px;
-  color: #33302e;
+  color: #302b2a;
   font-size: 14px;
+  font-weight: 600;
 }
 
 /* Mengatur tampilan kolom input */
 .form-group input {
   width: 100%;
   padding: 12px;
-  border: 1px solid #eee8e7;
+  border: 1px solid #e5e1dc;
   border-radius: 8px;
   outline: none;
+  background: #ffffff;
+  color: #302b2a;
   font: inherit;
+  transition: border-color 0.2s ease;
 }
 
 /* Mengubah warna border saat input dipilih */
 .form-group input:focus {
-  border-color: #922f3d;
+  border-color: #5b1825;
 }
 
 /* Mengatur tampilan tombol daftar */
 .register-button {
   width: 100%;
-  padding: 12px;
+  padding: 13px;
   border: none;
   border-radius: 8px;
-  background: #922f3d;
+  background: #5b1825;
   color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
   cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+/* Memberikan efek saat tombol diarahkan */
+.register-button:hover:not(:disabled) {
+  background: #3d101a;
 }
 
 /* Mengatur teks menuju halaman login */
@@ -228,8 +242,14 @@ async function register() {
 
 /* Mengatur tampilan tautan login */
 .login-link a {
-  color: #922f3d;
+  color: #5b1825;
+  font-weight: 600;
   text-decoration: none;
+}
+
+/* Memberikan efek saat tautan diarahkan */
+.login-link a:hover {
+  text-decoration: underline;
 }
 
 /* Mengatur tampilan pesan registrasi */
@@ -253,5 +273,12 @@ async function register() {
 .register-button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+/* Menyesuaikan tampilan pada layar kecil */
+@media (max-width: 480px) {
+  .register-card {
+    padding: 28px 22px;
+  }
 }
 </style>

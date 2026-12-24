@@ -1,4 +1,3 @@
-
 <script setup lang="ts">
 import { ref } from 'vue'
 
@@ -66,8 +65,8 @@ function saveSubject() {
     <div class="page-header">
       <!-- Pembungkus judul dan deskripsi halaman -->
       <div>
-        <h1>Mata Kuliah</h1>
-        <p>Kelola mata kuliah dan catatan pembelajaranmu.</p>
+        <h1>Catatan</h1>
+        <p>Kelola mata kuliah, catatan, dan dokumentasi pembelajaranmu.</p>
       </div>
 
       <!-- Tombol untuk menampilkan form tambah mata kuliah -->
@@ -166,7 +165,7 @@ function saveSubject() {
 </template>
 
 <style scoped>
-/* Mengatur ukuran utama halaman mata kuliah */
+/* Mengatur ukuran utama halaman catatan */
 .subjects-page {
   width: 100%;
 }
@@ -182,14 +181,16 @@ function saveSubject() {
 
 /* Mengatur tampilan judul halaman */
 .page-header h1 {
-  color: #33302e;
+  color: #302b2a;
   font-size: 24px;
+  font-weight: 700;
 }
 
 /* Mengatur tampilan deskripsi di bawah judul */
 .page-header p {
   margin-top: 8px;
   color: #77716b;
+  font-size: 14px;
 }
 
 /* Mengatur tampilan tombol tambah mata kuliah */
@@ -197,15 +198,23 @@ function saveSubject() {
   padding: 10px 16px;
   border: none;
   border-radius: 8px;
-  background: #922f3d;
+  background: #5b1825;
   color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+/* Memberikan efek saat tombol diarahkan */
+.add-button:hover {
+  background: #3d101a;
 }
 
 /* Mengatur tampilan kotak form */
 .form-card {
   padding: 24px;
-  border: 1px solid #eee8e7;
+  border: 1px solid #e5e1dc;
   border-radius: 12px;
   background: #ffffff;
 }
@@ -213,8 +222,9 @@ function saveSubject() {
 /* Mengatur judul di dalam form */
 .form-card h3 {
   margin-bottom: 20px;
-  color: #33302e;
+  color: #302b2a;
   font-size: 18px;
+  font-weight: 700;
 }
 
 /* Memberi jarak antara kelompok input */
@@ -226,8 +236,9 @@ function saveSubject() {
 .form-group label {
   display: block;
   margin-bottom: 8px;
-  color: #33302e;
+  color: #302b2a;
   font-size: 14px;
+  font-weight: 600;
 }
 
 /* Mengatur tampilan kolom input dan textarea */
@@ -235,16 +246,24 @@ function saveSubject() {
 .form-group textarea {
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid #eee8e7;
+  border: 1px solid #e5e1dc;
   border-radius: 8px;
   outline: none;
+  background: #ffffff;
+  color: #302b2a;
   font: inherit;
+  transition: border-color 0.2s ease;
 }
 
 /* Mengubah warna border saat kolom input dipilih */
 .form-group input:focus,
 .form-group textarea:focus {
-  border-color: #922f3d;
+  border-color: #5b1825;
+}
+
+/* Mengatur ukuran textarea */
+.form-group textarea {
+  resize: vertical;
 }
 
 /* Mengatur tampilan pesan kesalahan */
@@ -267,19 +286,32 @@ function saveSubject() {
   padding: 10px 16px;
   border: none;
   border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
 }
 
 /* Mengatur warna tombol batal */
 .cancel-button {
-  background: #f5f3f1;
-  color: #33302e;
+  background: #f1efeb;
+  color: #302b2a;
+}
+
+/* Memberikan efek saat tombol batal diarahkan */
+.cancel-button:hover {
+  background: #e5e1dc;
 }
 
 /* Mengatur warna tombol simpan */
 .save-button {
-  background: #922f3d;
+  background: #5b1825;
   color: #ffffff;
+  transition: background 0.2s ease;
+}
+
+/* Memberikan efek saat tombol simpan diarahkan */
+.save-button:hover {
+  background: #3d101a;
 }
 
 /* Mengatur daftar kartu mata kuliah */
@@ -292,15 +324,23 @@ function saveSubject() {
 /* Mengatur tampilan setiap kartu mata kuliah */
 .subject-card {
   padding: 20px;
-  border: 1px solid #eee8e7;
+  border: 1px solid #e5e1dc;
   border-radius: 12px;
   background: #ffffff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Memberikan efek saat kartu diarahkan */
+.subject-card:hover {
+  border-color: #c9bfc0;
+  box-shadow: 0 4px 14px rgba(48, 43, 42, 0.05);
 }
 
 /* Mengatur nama mata kuliah pada kartu */
 .subject-card h3 {
-  color: #33302e;
+  color: #302b2a;
   font-size: 17px;
+  font-weight: 700;
 }
 
 /* Mengatur deskripsi mata kuliah pada kartu */
@@ -318,7 +358,7 @@ function saveSubject() {
 /* Mengatur tampilan ketika belum ada data mata kuliah */
 .empty-state {
   padding: 48px 24px;
-  border: 1px solid #eee8e7;
+  border: 1px solid #e5e1dc;
   border-radius: 12px;
   background: #ffffff;
   text-align: center;
@@ -326,8 +366,9 @@ function saveSubject() {
 
 /* Mengatur judul pada kondisi kosong */
 .empty-state h3 {
-  color: #33302e;
+  color: #302b2a;
   font-size: 18px;
+  font-weight: 700;
 }
 
 /* Mengatur deskripsi pada kondisi kosong */
@@ -335,5 +376,21 @@ function saveSubject() {
   margin-top: 8px;
   color: #77716b;
   font-size: 14px;
+}
+
+/* Menyesuaikan tampilan pada layar kecil */
+@media (max-width: 600px) {
+  .page-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .add-button {
+    width: 100%;
+  }
+
+  .form-card {
+    padding: 20px;
+  }
 }
 </style>
