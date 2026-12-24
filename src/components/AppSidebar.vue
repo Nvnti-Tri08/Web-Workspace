@@ -63,7 +63,7 @@ function logout() {
       </RouterLink>
 
       <RouterLink to="/subjects" class="menu-item" @click="closeMenu">
-        Mata Kuliah
+        Catatan
       </RouterLink>
 
       <RouterLink to="/schedule" class="menu-item" @click="closeMenu">
@@ -72,10 +72,6 @@ function logout() {
 
       <RouterLink to="/tasks" class="menu-item" @click="closeMenu">
         Tugas
-      </RouterLink>
-
-      <RouterLink to="/history" class="menu-item" @click="closeMenu">
-        Riwayat Belajar
       </RouterLink>
 
       <RouterLink to="/profile" class="menu-item" @click="closeMenu">
@@ -104,7 +100,7 @@ function logout() {
   min-height: 100vh;
   padding: 24px 16px;
   background: #ffffff;
-  border-right: 1px solid #eee8e7;
+  border-right: 1px solid #e5e1dc;
 }
 
 /* Mengatur header dan logo sidebar */
@@ -114,7 +110,7 @@ function logout() {
 
 .logo {
   margin: 0;
-  color: #922f3d;
+  color: #5b1825;
   font-size: 22px;
 }
 
@@ -129,14 +125,15 @@ function logout() {
 .menu-item {
   padding: 12px;
   border-radius: 8px;
-  color: #665b59;
+  color: #625b57;
   text-decoration: none;
 }
 
+/* Mengatur warna menu saat diarahkan atau aktif */
 .menu-item:hover,
 .menu-item.router-link-active {
-  background: #f7e9ea;
-  color: #922f3d;
+  background: #5b1825;
+  color: #ffffff;
 }
 
 /* Mengatur tombol logout */
@@ -146,13 +143,13 @@ function logout() {
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: #922f3d;
+  color: #5b1825;
   text-align: left;
   cursor: pointer;
 }
 
 .logout-button:hover {
-  background: #f7e9ea;
+  background: #f1efeb;
 }
 
 /* Mengatur tombol hamburger dan overlay */
@@ -168,7 +165,7 @@ function logout() {
     min-height: auto;
     padding: 16px;
     border-right: none;
-    border-bottom: 1px solid #eee8e7;
+    border-bottom: 1px solid #e5e1dc;
   }
 
   .sidebar-header {
@@ -197,10 +194,10 @@ function logout() {
     width: 40px;
     height: 40px;
     padding: 0;
-    border: 1px solid #eee8e7;
+    border: 1px solid #e5e1dc;
     border-radius: 8px;
     background: #ffffff;
-    color: #922f3d;
+    color: #5b1825;
     font-size: 22px;
     cursor: pointer;
   }
