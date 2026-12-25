@@ -1,33 +1,67 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 
 // Menyimpan kondisi apakah form sedang ditampilkan
 const showForm = ref(false)
 
-// Menyimpan sementara nama mata kuliah yang diinput
+// Menyimpan input nama dan deskripsi mata kuliah
 const subjectName = ref('')
-
-// Menyimpan sementara deskripsi mata kuliah yang diinput
 const subjectDescription = ref('')
 
-// Menyimpan pesan kesalahan saat input belum sesuai
+// Menyimpan pesan kesalahan
 const errorMessage = ref('')
 
-// Menyimpan daftar mata kuliah sementara
+// Menyimpan status proses penyimpanan
+const isLoading = ref(false)
+
+// Menyimpan status pengambilan data
+const isFetching = ref(false)
+
+// Menyimpan daftar mata kuliah dari database
 const subjects = ref<
   {
-    id: number
+    id: string
     name: string
-    description: string
+    description: string | null
   }[]
 >([])
 
-// Fungsi untuk membuka form tambah mata kuliah
+// Mengambil daftar mata kuliah dari backend
+async function fetchSubjects() {
+  isFetching.value = true
+
+  try {
+    const response = await fetch('/api/subjects')
+    const result = await response.json()
+
+    // Memeriksa apakah pengambilan data berhasil
+    if (!response.ok) {
+      throw new Error(result.pesan || 'Gagal mengambil data.')
+    }
+
+    // Menyimpan data mata kuliah yang diterima
+    subjects.value = result.subjects
+  } catch (error) {
+    errorMessage.value =
+      error instanceof Error
+        ? error.message
+        : 'Terjadi kesalahan.'
+  } finally {
+    isFetching.value = false
+  }
+}
+
+// Mengambil data ketika halaman pertama kali dibuka
+onMounted(() => {
+  fetchSubjects()
+})
+
+// Membuka form tambah mata kuliah
 function openForm() {
   showForm.value = true
 }
 
-// Fungsi untuk menutup form dan mengosongkan input
+// Menutup form dan mengosongkan input
 function closeForm() {
   showForm.value = false
   subjectName.value = ''
@@ -35,26 +69,53 @@ function closeForm() {
   errorMessage.value = ''
 }
 
-// Fungsi untuk menyimpan mata kuliah ke daftar sementara
-function saveSubject() {
-  // Menghapus spasi berlebih dari input nama
+// Menyimpan mata kuliah ke database
+async function saveSubject() {
+  // Menghapus spasi berlebih dari nama
   const name = subjectName.value.trim()
 
-  // Memeriksa apakah nama mata kuliah sudah diisi
+  // Memeriksa nama mata kuliah
   if (!name) {
     errorMessage.value = 'Nama mata kuliah harus diisi.'
     return
   }
 
-  // Menambahkan mata kuliah baru ke dalam daftar
-  subjects.value.push({
-    id: Date.now(),
-    name: name,
-    description: subjectDescription.value.trim(),
-  })
+  isLoading.value = true
+  errorMessage.value = ''
 
-  // Menutup form setelah data berhasil ditambahkan
-  closeForm()
+  try {
+    // Mengirim data mata kuliah ke backend
+    const response = await fetch('/api/subjects', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        name,
+        description: subjectDescription.value.trim(),
+      }),
+    })
+
+    const result = await response.json()
+
+    // Memeriksa hasil penyimpanan
+    if (!response.ok) {
+      throw new Error(result.pesan || 'Gagal menyimpan mata kuliah.')
+    }
+
+    // Mengambil ulang daftar mata kuliah
+    await fetchSubjects()
+
+    // Menutup form setelah berhasil disimpan
+    closeForm()
+  } catch (error) {
+    errorMessage.value =
+      error instanceof Error
+        ? error.message
+        : 'Terjadi kesalahan.'
+  } finally {
+    isLoading.value = false
+  }
 }
 </script>
 
@@ -126,15 +187,15 @@ function saveSubject() {
           </button>
 
           <!-- Tombol untuk menjalankan fungsi penyimpanan -->
-          <button type="submit" class="save-button">
-            Simpan
+          <button type="submit" class="save-button" :disabled="isLoading">
+            {{ isLoading ? 'Menyimpan...' : 'Simpan' }}
           </button>
         </div>
       </form>
     </div>
 
     <!-- Tampilan kosong jika belum ada mata kuliah dan form tertutup -->
-    <div v-else-if="subjects.length === 0" class="empty-state">
+    <div v-else-if="!isFetching && subjects.length === 0" class="empty-state">
       <h3>Belum ada mata kuliah</h3>
       <p>Tambahkan mata kuliah untuk mulai mengatur kegiatan belajarmu.</p>
     </div>

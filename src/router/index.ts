@@ -45,7 +45,7 @@ const router = createRouter({
   ],
 })
 
-// Memeriksa akses halaman sebelum pengguna berpindah
+// Memeriksa akses halaman sebelum pengguna berpindaha
 router.beforeEach((to) => {
   // Mengambil informasi pengguna dari localStorage
   const user = localStorage.getItem('study-planner-user')

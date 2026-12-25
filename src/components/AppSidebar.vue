@@ -58,7 +58,7 @@ function logout() {
       class="menu"
       :class="{ 'is-open': isMenuOpen }"
     >
-      <RouterLink to="/" class="menu-item" @click="closeMenu">
+      <RouterLink to="/dashboard" class="menu-item" @click="closeMenu">
         Dashboard
       </RouterLink>
 

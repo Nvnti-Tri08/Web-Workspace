@@ -10,8 +10,8 @@ import { getCookie, setCookie } from 'hono/cookie'
 // Mengimpor koneksi database
 import { createDb } from './db'
 
-// Mengimpor tabel pengguna dan session
-import { users, sessions } from './db/schema'
+// Mengimpor tabel pengguna, session, dan subjects
+import { users, sessions, subjects } from './db/schema'
 
 // Mengimpor fungsi untuk mengelola password
 import { hashPassword, verifyPassword } from './auth'
@@ -270,6 +270,105 @@ app.get('/api/me', async (c) => {
     pesan: 'Session valid.',
     user,
   })
+})
+
+// Mengambil daftar mata kuliah milik pengguna yang sedang login
+app.get('/api/subjects', async (c) => {
+  // Membaca ID session dari cookie browser
+  const sessionId = getCookie(c, 'study-planner-session')
+
+  // Memeriksa ketersediaan session
+  if (!sessionId) {
+    return c.json({ pesan: 'Silakan login terlebih dahulu.' }, 401)
+  }
+
+  // Membuat koneksi database
+  const db = createDb(c.env.DB)
+
+  // Mencari session pengguna
+  const sessionResult = await db
+    .select()
+    .from(sessions)
+    .where(eq(sessions.id, sessionId))
+    .limit(1)
+
+  const session = sessionResult[0]
+
+  // Memeriksa validitas dan masa berlaku session
+  if (!session || session.expiresAt <= Math.floor(Date.now() / 1000)) {
+    return c.json({ pesan: 'Session tidak valid.' }, 401)
+  }
+
+  // Mengambil mata kuliah berdasarkan pemiliknya
+  const result = await db
+    .select()
+    .from(subjects)
+    .where(eq(subjects.userId, session.userId))
+
+  // Mengirim daftar mata kuliah ke frontend
+  return c.json({
+    pesan: 'Daftar mata kuliah berhasil diambil.',
+    subjects: result,
+  })
+})
+
+// Menambahkan mata kuliah baru
+app.post('/api/subjects', async (c) => {
+  // Membaca ID session dari cookie browser
+  const sessionId = getCookie(c, 'study-planner-session')
+
+  // Memeriksa ketersediaan session
+  if (!sessionId) {
+    return c.json({ pesan: 'Silakan login terlebih dahulu.' }, 401)
+  }
+
+  // Membuat koneksi database
+  const db = createDb(c.env.DB)
+
+  // Mencari session pengguna
+  const sessionResult = await db
+    .select()
+    .from(sessions)
+    .where(eq(sessions.id, sessionId))
+    .limit(1)
+
+  const session = sessionResult[0]
+
+  // Memeriksa validitas dan masa berlaku session
+  if (!session || session.expiresAt <= Math.floor(Date.now() / 1000)) {
+    return c.json({ pesan: 'Session tidak valid.' }, 401)
+  }
+
+  // Mengambil data mata kuliah dari frontend
+  const body = await c.req.json<{
+    name: string
+    description?: string
+  }>()
+
+  // Menghapus spasi berlebih dari input
+  const name = body.name?.trim()
+  const description = body.description?.trim() || null
+
+  // Memeriksa nama mata kuliah
+  if (!name) {
+    return c.json({ pesan: 'Nama mata kuliah harus diisi.' }, 400)
+  }
+
+  // Menyimpan mata kuliah ke database
+  const newSubject = {
+    id: crypto.randomUUID(),
+    userId: session.userId,
+    name,
+    description,
+  }
+
+  await db.insert(subjects).values(newSubject)
+
+  // Mengirim hasil penyimpanan
+  return c.json({
+    pesan: 'Mata kuliah berhasil ditambahkan.',
+    subject: newSubject,
+  }, 201)
 })
 
 // Menjadikan aplikasi Hono sebagai backend Cloudflare Worker
