@@ -7,6 +7,9 @@ import { RouterLink } from 'vue-router'
 // Menyimpan kondisi apakah form sedang ditampilkan
 const showForm = ref(false)
 
+// Menyimpan ID mata kuliah yang sedang diedit
+const editingSubjectId = ref<string | null>(null)
+
 // Menyimpan input nama dan deskripsi mata kuliah
 const subjectName = ref('')
 const subjectDescription = ref('')
@@ -34,6 +37,7 @@ async function fetchSubjects() {
   isFetching.value = true
 
   try {
+    // Mengambil data mata kuliah dari backend
     const response = await fetch('/api/subjects')
     const result = await response.json()
 
@@ -44,6 +48,7 @@ async function fetchSubjects() {
 
     // Menyimpan data mata kuliah yang diterima
     subjects.value = result.subjects
+    errorMessage.value = ''
   } catch (error) {
     errorMessage.value =
       error instanceof Error
@@ -61,18 +66,36 @@ onMounted(() => {
 
 // Membuka form tambah mata kuliah
 function openForm() {
+  editingSubjectId.value = null
+  subjectName.value = ''
+  subjectDescription.value = ''
+  errorMessage.value = ''
+  showForm.value = true
+}
+
+// Membuka form untuk mengedit mata kuliah
+function openEditForm(subject: {
+  id: string
+  name: string
+  description: string | null
+}) {
+  editingSubjectId.value = subject.id
+  subjectName.value = subject.name
+  subjectDescription.value = subject.description || ''
+  errorMessage.value = ''
   showForm.value = true
 }
 
 // Menutup form dan mengosongkan input
 function closeForm() {
   showForm.value = false
+  editingSubjectId.value = null
   subjectName.value = ''
   subjectDescription.value = ''
   errorMessage.value = ''
 }
 
-// Menyimpan mata kuliah ke database
+// Menyimpan atau memperbarui mata kuliah
 async function saveSubject() {
   // Menghapus spasi berlebih dari nama
   const name = subjectName.value.trim()
@@ -87,9 +110,17 @@ async function saveSubject() {
   errorMessage.value = ''
 
   try {
+    // Menentukan URL berdasarkan proses tambah atau edit
+    const url = editingSubjectId.value
+      ? `/api/subjects/${editingSubjectId.value}`
+      : '/api/subjects'
+
+    // Menentukan metode request
+    const method = editingSubjectId.value ? 'PUT' : 'POST'
+
     // Mengirim data mata kuliah ke backend
-    const response = await fetch('/api/subjects', {
-      method: 'POST',
+    const response = await fetch(url, {
+      method,
       headers: {
         'Content-Type': 'application/json',
       },
@@ -120,6 +151,38 @@ async function saveSubject() {
     isLoading.value = false
   }
 }
+
+// Menghapus mata kuliah dari database
+async function deleteSubject(subjectId: string) {
+  // Meminta konfirmasi sebelum menghapus
+  const confirmed = window.confirm(
+    'Yakin ingin menghapus mata kuliah ini?',
+  )
+
+  if (!confirmed) return
+
+  try {
+    // Mengirim permintaan hapus ke backend
+    const response = await fetch(`/api/subjects/${subjectId}`, {
+      method: 'DELETE',
+    })
+
+    const result = await response.json()
+
+    // Memeriksa hasil penghapusan
+    if (!response.ok) {
+      throw new Error(result.pesan || 'Gagal menghapus mata kuliah.')
+    }
+
+    // Mengambil ulang daftar mata kuliah
+    await fetchSubjects()
+  } catch (error) {
+    errorMessage.value =
+      error instanceof Error
+        ? error.message
+        : 'Terjadi kesalahan.'
+  }
+}
 </script>
 
 <template>
@@ -127,7 +190,6 @@ async function saveSubject() {
   <section class="subjects-page">
     <!-- Bagian header yang berisi judul dan tombol tambah -->
     <div class="page-header">
-      <!-- Pembungkus judul dan deskripsi halaman -->
       <div>
         <h1>Catatan</h1>
         <p>Kelola mata kuliah, catatan, dan dokumentasi pembelajaranmu.</p>
@@ -139,18 +201,18 @@ async function saveSubject() {
       </button>
     </div>
 
-    <!-- Form ditampilkan jika showForm bernilai true -->
+    <!-- Menampilkan form tambah atau edit mata kuliah -->
     <div v-if="showForm" class="form-card">
-      <!-- Judul form tambah mata kuliah -->
-      <h3>Tambah Mata Kuliah</h3>
+      <!-- Judul form menyesuaikan proses tambah atau edit -->
+      <h3>
+        {{ editingSubjectId ? 'Edit Mata Kuliah' : 'Tambah Mata Kuliah' }}
+      </h3>
 
       <!-- Form untuk mengisi data mata kuliah -->
       <form @submit.prevent="saveSubject">
-        <!-- Kelompok input untuk nama mata kuliah -->
         <div class="form-group">
           <label for="subject-name">Nama Mata Kuliah</label>
 
-          <!-- Menghubungkan input dengan variabel subjectName -->
           <input
             id="subject-name"
             v-model="subjectName"
@@ -160,11 +222,9 @@ async function saveSubject() {
           />
         </div>
 
-        <!-- Kelompok input untuk deskripsi mata kuliah -->
         <div class="form-group">
           <label for="subject-description">Deskripsi (Opsional)</label>
 
-          <!-- Menghubungkan textarea dengan variabel subjectDescription -->
           <textarea
             id="subject-description"
             v-model="subjectDescription"
@@ -173,14 +233,13 @@ async function saveSubject() {
           ></textarea>
         </div>
 
-        <!-- Menampilkan pesan kesalahan jika nama belum diisi -->
+        <!-- Menampilkan pesan kesalahan -->
         <p v-if="errorMessage" class="error-message">
           {{ errorMessage }}
         </p>
 
-        <!-- Pembungkus tombol batal dan simpan -->
         <div class="form-actions">
-          <!-- Tombol untuk menutup form tanpa menyimpan -->
+          <!-- Tombol untuk menutup form -->
           <button
             type="button"
             class="cancel-button"
@@ -189,43 +248,84 @@ async function saveSubject() {
             Batal
           </button>
 
-          <!-- Tombol untuk menjalankan fungsi penyimpanan -->
+          <!-- Tombol untuk menyimpan perubahan -->
           <button type="submit" class="save-button" :disabled="isLoading">
-            {{ isLoading ? 'Menyimpan...' : 'Simpan' }}
+            {{
+              isLoading
+                ? 'Menyimpan...'
+                : editingSubjectId
+                  ? 'Simpan Perubahan'
+                  : 'Simpan'
+            }}
           </button>
         </div>
       </form>
     </div>
 
-    <!-- Tampilan kosong jika belum ada mata kuliah dan form tertutup -->
-    <div v-else-if="!isFetching && subjects.length === 0" class="empty-state">
+    <!-- Menampilkan daftar mata kuliah -->
+    <div v-else-if="isFetching" class="empty-state">
+      <p>Memuat mata kuliah...</p>
+    </div>
+
+    <!-- Tampilan kosong jika belum ada mata kuliah -->
+    <div v-else-if="subjects.length === 0" class="empty-state">
       <h3>Belum ada mata kuliah</h3>
       <p>Tambahkan mata kuliah untuk mulai mengatur kegiatan belajarmu.</p>
     </div>
 
-    <!-- Menampilkan daftar mata kuliah jika sudah ada data -->
+    <!-- Menampilkan daftar kartu mata kuliah -->
     <div v-else class="subject-list">
-      <!-- Membuka detail mata kuliah saat kartu diklik -->
-      <RouterLink
+      <div
         v-for="subject in subjects"
         :key="subject.id"
-        :to="`/subjects/${subject.id}`"
         class="subject-card"
       >
-        <!-- Menampilkan nama mata kuliah -->
-        <h3>{{ subject.name }}</h3>
+        <!-- Membuka halaman detail mata kuliah -->
+        <RouterLink
+          :to="`/subjects/${subject.id}`"
+          class="subject-link"
+        >
+          <h3>{{ subject.name }}</h3>
 
-        <!-- Menampilkan deskripsi jika tersedia -->
-        <p v-if="subject.description">
-          {{ subject.description }}
-        </p>
+          <!-- Menampilkan deskripsi mata kuliah -->
+          <p v-if="subject.description">
+            {{ subject.description }}
+          </p>
 
-        <!-- Pesan jika mata kuliah tidak memiliki deskripsi -->
-        <p v-else class="no-description">
-          Belum ada deskripsi.
-        </p>
-      </RouterLink>
+          <!-- Pesan jika belum ada deskripsi -->
+          <p v-else class="no-description">
+            Belum ada deskripsi.
+          </p>
+        </RouterLink>
+
+        <!-- Tombol untuk mengedit dan menghapus mata kuliah -->
+        <div class="subject-actions">
+          <button
+            type="button"
+            class="edit-button"
+            @click="openEditForm(subject)"
+          >
+            Edit
+          </button>
+
+          <button
+            type="button"
+            class="delete-button"
+            @click="deleteSubject(subject.id)"
+          >
+            Hapus
+          </button>
+        </div>
+      </div>
     </div>
+
+    <!-- Menampilkan pesan kesalahan di luar form -->
+    <p
+      v-if="errorMessage && !showForm"
+      class="error-message"
+    >
+      {{ errorMessage }}
+    </p>
   </section>
 </template>
 
@@ -333,7 +433,7 @@ async function saveSubject() {
 
 /* Mengatur tampilan pesan kesalahan */
 .error-message {
-  margin-bottom: 16px;
+  margin-top: 12px;
   color: #c0392b;
   font-size: 14px;
 }
@@ -379,6 +479,12 @@ async function saveSubject() {
   background: #3d101a;
 }
 
+/* Mengatur tampilan tombol ketika dinonaktifkan */
+.save-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 /* Mengatur daftar kartu mata kuliah */
 .subject-list {
   display: grid;
@@ -401,29 +507,59 @@ async function saveSubject() {
   box-shadow: 0 4px 14px rgba(48, 43, 42, 0.05);
 }
 
+/* Mengatur tautan menuju detail mata kuliah */
+.subject-link {
+  display: block;
+  text-decoration: none;
+}
+
 /* Mengatur nama mata kuliah pada kartu */
-.subject-card h3 {
+.subject-link h3 {
   color: #302b2a;
   font-size: 17px;
   font-weight: 700;
 }
 
 /* Mengatur deskripsi mata kuliah pada kartu */
-.subject-card p {
+.subject-link p {
   margin-top: 8px;
   color: #77716b;
   font-size: 14px;
 }
 
 /* Mengatur teks ketika deskripsi belum tersedia */
-.subject-card .no-description {
+.subject-link .no-description {
   font-style: italic;
 }
 
-/* Menghilangkan garis bawah pada kartu mata kuliah */
-.subject-card {
-  text-decoration: none;
-  display: block;
+/* Mengatur posisi tombol edit dan hapus */
+.subject-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+/* Mengatur bentuk tombol edit dan hapus */
+.edit-button,
+.delete-button {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Mengatur warna tombol edit */
+.edit-button {
+  background: #f1efeb;
+  color: #302b2a;
+}
+
+/* Mengatur warna tombol hapus */
+.delete-button {
+  background: #fbe9e9;
+  color: #c0392b;
 }
 
 /* Mengatur tampilan ketika belum ada data mata kuliah */
