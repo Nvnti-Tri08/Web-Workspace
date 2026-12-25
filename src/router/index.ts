@@ -6,6 +6,9 @@ import SubjectsView from '../views/SubjectsView.vue'
 import LoginView from '../views/LoginView.vue'
 import RegisterView from '../views/RegisterView.vue'
 
+// Mengimpor halaman detail mata kuliah
+import SubjectDetailView from '../views/SubjectDetailView.vue'
+
 // Mengatur navigasi halaman aplikasi
 const router = createRouter({
   // Menggunakan sistem navigasi berdasarkan URL browser
@@ -42,6 +45,12 @@ const router = createRouter({
       name: 'register',
       component: RegisterView,
     },
+    {
+      // Halaman detail mata kuliah
+      path: '/subjects/:id',
+      name: 'subject-detail',
+      component: SubjectDetailView,
+    },
   ],
 })
 
@@ -50,9 +59,11 @@ router.beforeEach((to) => {
   // Mengambil informasi pengguna dari localStorage
   const user = localStorage.getItem('study-planner-user')
 
-  // Menentukan halaman yang membutuhkan login
-  const isLoginRequired =
-    to.path === '/dashboard' || to.path === '/subjects'
+// Menentukan halaman yang membutuhkan login
+const isLoginRequired =
+  to.path === '/dashboard' ||
+  to.path === '/subjects' ||
+  to.path.startsWith('/subjects/') 
 
   // Mengarahkan pengguna ke login jika belum login
   if (isLoginRequired && !user) {

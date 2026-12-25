@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 
+// Mengimpor RouterLink untuk membuka detail mata kuliah
+import { RouterLink } from 'vue-router'
+
 // Menyimpan kondisi apakah form sedang ditampilkan
 const showForm = ref(false)
 
@@ -202,10 +205,11 @@ async function saveSubject() {
 
     <!-- Menampilkan daftar mata kuliah jika sudah ada data -->
     <div v-else class="subject-list">
-      <!-- Mengulang tampilan kartu untuk setiap mata kuliah -->
-      <div
+      <!-- Membuka detail mata kuliah saat kartu diklik -->
+      <RouterLink
         v-for="subject in subjects"
         :key="subject.id"
+        :to="`/subjects/${subject.id}`"
         class="subject-card"
       >
         <!-- Menampilkan nama mata kuliah -->
@@ -220,7 +224,7 @@ async function saveSubject() {
         <p v-else class="no-description">
           Belum ada deskripsi.
         </p>
-      </div>
+      </RouterLink>
     </div>
   </section>
 </template>
@@ -414,6 +418,12 @@ async function saveSubject() {
 /* Mengatur teks ketika deskripsi belum tersedia */
 .subject-card .no-description {
   font-style: italic;
+}
+
+/* Menghilangkan garis bawah pada kartu mata kuliah */
+.subject-card {
+  text-decoration: none;
+  display: block;
 }
 
 /* Mengatur tampilan ketika belum ada data mata kuliah */
