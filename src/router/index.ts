@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import SubjectsView from '../views/SubjectsView.vue'
+
 // Mengimpor halaman login dan registrasi
 import LoginView from '../views/LoginView.vue'
 import RegisterView from '../views/RegisterView.vue'
@@ -13,24 +14,30 @@ const router = createRouter({
   // Daftar halaman yang tersedia
   routes: [
     {
+      // Halaman awal langsung diarahkan ke register
       path: '/',
+      redirect: '/register',
+    },
+    {
+      // Halaman Dashboard
+      path: '/dashboard',
       name: 'dashboard',
       component: HomeView,
     },
     {
-      // Halaman untuk menampilkan daftar mata kuliah
+      // Halaman daftar mata kuliah
       path: '/subjects',
       name: 'subjects',
       component: SubjectsView,
     },
     {
-      // Halaman untuk masuk ke akun
+      // Halaman login
       path: '/login',
       name: 'login',
       component: LoginView,
     },
     {
-      // Halaman untuk membuat akun baru
+      // Halaman registrasi
       path: '/register',
       name: 'register',
       component: RegisterView,
@@ -38,26 +45,26 @@ const router = createRouter({
   ],
 })
 
-// Memeriksa session sebelum pengguna berpindah halaman
+// Memeriksa akses halaman sebelum pengguna berpindah
 router.beforeEach((to) => {
   // Mengambil informasi pengguna dari localStorage
   const user = localStorage.getItem('study-planner-user')
 
-  // Memeriksa apakah halaman membutuhkan login
+  // Menentukan halaman yang membutuhkan login
   const isLoginRequired =
-    to.path === '/' || to.path === '/subjects'
+    to.path === '/dashboard' || to.path === '/subjects'
 
   // Mengarahkan pengguna ke login jika belum login
   if (isLoginRequired && !user) {
     return '/login'
   }
 
-  // Mengarahkan pengguna ke Dashboard jika sudah login
+  // Mengarahkan pengguna yang sudah login ke Dashboard
   if (
     (to.path === '/login' || to.path === '/register') &&
     user
   ) {
-    return '/'
+    return '/dashboard'
   }
 })
 

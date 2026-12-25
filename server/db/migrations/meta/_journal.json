@@ -15,6 +15,13 @@
       "when": 1796562011455,
       "tag": "0001_solid_proudstar",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798172301125,
+      "tag": "0002_graceful_franklin_richards",
+      "breakpoints": true
     }
   ]
 }

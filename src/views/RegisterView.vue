@@ -1,15 +1,21 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
+
+// Mengambil fungsi navigasi halaman
+const router = useRouter()
 
 // Menyimpan nama, email, dan password yang dimasukkan pengguna
 const name = ref('')
 const email = ref('')
 const password = ref('')
+
 // Menyimpan status proses registrasi
 const isLoading = ref(false)
+
 // Menyimpan pesan hasil registrasi
 const message = ref('')
+
 // Menyimpan status keberhasilan registrasi
 const isSuccess = ref(false)
 
@@ -45,7 +51,18 @@ async function register() {
 
     // Menampilkan pesan berhasil
     isSuccess.value = true
-    message.value = result.pesan
+    message.value = result.pesan || 'Registrasi berhasil!'
+
+    // Mengosongkan formulir setelah berhasil daftar
+    name.value = ''
+    email.value = ''
+    password.value = ''
+
+    // Memberi waktu agar pesan berhasil terbaca
+    await new Promise((resolve) => setTimeout(resolve, 1000))
+
+    // Mengarahkan pengguna ke halaman login
+    await router.push('/login')
 
   } catch (error) {
     // Menampilkan pesan jika terjadi kesalahan

@@ -1,12 +1,17 @@
-// Mengimpor Hono untuk membuat backend
+// Mengimpor Hono untuk membuat aplikasi backend
 import { Hono } from 'hono'
 
-// Mengimpor fungsi untuk membandingkan data
+// Mengimpor fungsi untuk membandingkan data database
 import { eq } from 'drizzle-orm'
 
-// Mengimpor koneksi database dan tabel pengguna
+// Mengimpor fungsi untuk mengelola cookie
+import { getCookie, setCookie } from 'hono/cookie'
+
+// Mengimpor koneksi database
 import { createDb } from './db'
-import { users } from './db/schema'
+
+// Mengimpor tabel pengguna dan session
+import { users, sessions } from './db/schema'
 
 // Mengimpor fungsi untuk mengelola password
 import { hashPassword, verifyPassword } from './auth'
@@ -21,14 +26,14 @@ app.get('/api/hello', (c) => {
   })
 })
 
-// Mengecek apakah backend sudah terhubung dengan database D1
+// Mengecek koneksi database D1
 app.get('/api/db-check', async (c) => {
-  // Menjalankan perintah SQL sederhana untuk mengecek database
+  // Menjalankan perintah SQL sederhana
   const result = await c.env.DB
     .prepare('SELECT 1 AS angka')
     .first<{ angka: number }>()
 
-  // Mengirim hasil pengecekan dalam bentuk JSON
+  // Mengirim hasil pengecekan database
   return c.json({
     pesan: 'Koneksi D1 berhasil!',
     hasil: result?.angka,
@@ -37,17 +42,16 @@ app.get('/api/db-check', async (c) => {
 
 // Menangani proses registrasi pengguna
 app.post('/api/register', async (c) => {
-  // Mengambil data yang dikirim dari halaman registrasi
+  // Mengambil data dari form registrasi
   const body = await c.req.json<{
     name: string
     email: string
     password: string
   }>()
 
-  // Mengambil data nama, email, dan password
   const { name, email, password } = body
 
-  // Memeriksa apakah semua data sudah diisi
+  // Memeriksa kelengkapan data
   if (!name || !email || !password) {
     return c.json(
       { pesan: 'Semua data harus diisi.' },
@@ -63,28 +67,28 @@ app.post('/api/register', async (c) => {
     )
   }
 
-  // Membuat koneksi ke database menggunakan Drizzle
+  // Membuat koneksi ke database
   const db = createDb(c.env.DB)
 
-  // Mencari pengguna berdasarkan email
+  // Mencari akun dengan email yang sama
   const existingUser = await db
     .select()
     .from(users)
     .where(eq(users.email, email))
     .limit(1)
 
-  // Memeriksa apakah email sudah digunakan
+  // Menolak registrasi jika email sudah digunakan
   if (existingUser.length > 0) {
     return c.json(
       { pesan: 'Email sudah terdaftar.' },
       409,
     )
   }
-  
-  // Mengubah password menjadi hash sebelum disimpan
+
+  // Mengubah password menjadi hash
   const hashedPassword = await hashPassword(password)
 
-  // Menyimpan data pengguna baru ke database
+  // Menyimpan pengguna baru ke database
   await db.insert(users).values({
     id: crypto.randomUUID(),
     name,
@@ -101,7 +105,7 @@ app.post('/api/register', async (c) => {
 
 // Menangani proses login pengguna
 app.post('/api/login', async (c) => {
-  // Mengambil email dan password dari halaman login
+  // Mengambil email dan password dari form login
   const body = await c.req.json<{
     email: string
     password: string
@@ -109,7 +113,7 @@ app.post('/api/login', async (c) => {
 
   const { email, password } = body
 
-  // Memeriksa apakah email dan password sudah diisi
+  // Memeriksa kelengkapan data login
   if (!email || !password) {
     return c.json(
       { pesan: 'Email dan password harus diisi.' },
@@ -127,9 +131,9 @@ app.post('/api/login', async (c) => {
     .where(eq(users.email, email))
     .limit(1)
 
-  // Memeriksa apakah akun ditemukan
   const user = result[0]
 
+  // Memeriksa apakah akun ditemukan
   if (!user) {
     return c.json(
       { pesan: 'Email atau password salah.' },
@@ -137,7 +141,7 @@ app.post('/api/login', async (c) => {
     )
   }
 
-  // Memeriksa kecocokan password dengan hash di database
+  // Memeriksa kecocokan password
   const passwordMatch = await verifyPassword(
     password,
     user.password,
@@ -151,7 +155,30 @@ app.post('/api/login', async (c) => {
     )
   }
 
-  // Mengirim data pengguna jika login berhasil
+  // Membuat ID session secara acak
+  const sessionId = crypto.randomUUID()
+
+  // Menentukan masa berlaku session selama 7 hari
+  const expiresAt =
+    Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 7
+
+  // Menyimpan session pengguna ke database
+  await db.insert(sessions).values({
+    id: sessionId,
+    userId: user.id,
+    expiresAt,
+  })
+
+  // Mengirim cookie session ke browser
+  setCookie(c, 'study-planner-session', sessionId, {
+    httpOnly: true,
+    secure: true,
+    sameSite: 'Lax',
+    path: '/',
+    maxAge: 60 * 60 * 24 * 7,
+  })
+
+  // Mengirim informasi pengguna jika login berhasil
   return c.json({
     pesan: 'Login berhasil.',
     user: {
@@ -162,5 +189,88 @@ app.post('/api/login', async (c) => {
   })
 })
 
-// Menjadikan aplikasi Hono sebagai backend yang digunakan Cloudflare Worker
+// Memeriksa session pengguna yang sedang login
+app.get('/api/me', async (c) => {
+  // Membaca ID session dari cookie browser
+  const sessionId = getCookie(c, 'study-planner-session')
+
+  // Menolak permintaan jika cookie tidak tersedia
+  if (!sessionId) {
+    return c.json(
+      { pesan: 'Silakan login terlebih dahulu.' },
+      401,
+    )
+  }
+
+  // Membuat koneksi ke database
+  const db = createDb(c.env.DB)
+
+  // Mencari session berdasarkan ID cookie
+  const result = await db
+    .select()
+    .from(sessions)
+    .where(eq(sessions.id, sessionId))
+    .limit(1)
+
+  const session = result[0]
+
+  // Menolak permintaan jika session tidak ditemukan
+  if (!session) {
+    return c.json(
+      { pesan: 'Session tidak valid.' },
+      401,
+    )
+  }
+
+  // Memeriksa apakah session sudah kedaluwarsa
+  if (session.expiresAt <= Math.floor(Date.now() / 1000)) {
+    // Menghapus session yang sudah kedaluwarsa
+    await db
+      .delete(sessions)
+      .where(eq(sessions.id, sessionId))
+
+    // Menghapus cookie session dari browser
+    setCookie(c, 'study-planner-session', '', {
+      httpOnly: true,
+      secure: true,
+      sameSite: 'Lax',
+      path: '/',
+      maxAge: 0,
+    })
+
+    return c.json(
+      { pesan: 'Session sudah kedaluwarsa.' },
+      401,
+    )
+  }
+
+  // Mencari pengguna berdasarkan pemilik session
+  const userResult = await db
+    .select({
+      id: users.id,
+      name: users.name,
+      email: users.email,
+    })
+    .from(users)
+    .where(eq(users.id, session.userId))
+    .limit(1)
+
+  const user = userResult[0]
+
+  // Memeriksa apakah akun pengguna masih tersedia
+  if (!user) {
+    return c.json(
+      { pesan: 'Pengguna tidak ditemukan.' },
+      401,
+    )
+  }
+
+  // Mengirim informasi pengguna yang sedang login
+  return c.json({
+    pesan: 'Session valid.',
+    user,
+  })
+})
+
+// Menjadikan aplikasi Hono sebagai backend Cloudflare Worker
 export default app

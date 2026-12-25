@@ -76,3 +76,22 @@ export const notePhotos = sqliteTable('note_photos', {
     .notNull()
     .default(sql`(unixepoch())`),
 })
+
+// Tabel untuk menyimpan sesi login pengguna
+export const sessions = sqliteTable('sessions', {
+  // Menyimpan ID session yang dibuat secara acak
+  id: text('id').primaryKey(),
+
+  // Menghubungkan session dengan pemilik akun
+  userId: text('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+
+  // Menyimpan waktu berakhirnya session
+  expiresAt: integer('expires_at').notNull(),
+
+  // Menyimpan waktu pembuatan session
+  createdAt: integer('created_at')
+    .notNull()
+    .default(sql`(unixepoch())`),
+})

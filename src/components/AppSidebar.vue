@@ -74,10 +74,6 @@ function logout() {
         Tugas
       </RouterLink>
 
-      <RouterLink to="/profile" class="menu-item" @click="closeMenu">
-        Profil
-      </RouterLink>
-
       <!-- Tombol untuk keluar dari akun -->
       <button
         type="button"
