@@ -742,5 +742,318 @@ app.delete('/api/notes/:noteId', async (c) => {
   return c.json({ pesan: 'Catatan berhasil dihapus.' })
 })
 
+ // Mengunggah foto dokumentasi ke R2
+app.post('/api/notes/:noteId/photos', async (c) => {
+  // Mengambil ID session dari cookie
+  const sessionId = getCookie(c, 'study-planner-session')
+
+  if (!sessionId) {
+    return c.json({ pesan: 'Silakan login terlebih dahulu.' }, 401)
+  }
+
+  const db = createDb(c.env.DB)
+
+  // Memeriksa session pengguna
+  const [session] = await db
+    .select()
+    .from(sessions)
+    .where(eq(sessions.id, sessionId))
+    .limit(1)
+
+  if (!session || session.expiresAt <= Math.floor(Date.now() / 1000)) {
+    return c.json({ pesan: 'Session tidak valid.' }, 401)
+  }
+
+  // Mengambil ID catatan dari URL
+  const noteId = c.req.param('noteId')
+
+  // Memeriksa kepemilikan catatan
+  const [existingNote] = await db
+    .select()
+    .from(notes)
+    .where(
+      and(
+        eq(notes.id, noteId),
+        eq(notes.userId, session.userId),
+      ),
+    )
+    .limit(1)
+
+  if (!existingNote) {
+    return c.json({ pesan: 'Catatan tidak ditemukan.' }, 404)
+  }
+
+  // Mengambil foto dari form
+  const formData = await c.req.formData()
+  const file = formData.get('photo')
+
+  // Memeriksa apakah file berupa foto
+  if (!(file instanceof File)) {
+    return c.json({ pesan: 'Foto harus dipilih.' }, 400)
+  }
+
+  // Menentukan format foto yang diperbolehkan
+  const allowedTypes = [
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+  ]
+
+  if (!allowedTypes.includes(file.type)) {
+    return c.json({ pesan: 'Format foto tidak didukung.' }, 400)
+  }
+
+  // Membatasi ukuran foto maksimal 5 MB
+  if (file.size === 0 || file.size > 5 * 1024 * 1024) {
+    return c.json({ pesan: 'Ukuran foto maksimal 5 MB.' }, 400)
+  }
+
+  // Menentukan ekstensi foto
+  const extensions: Record<string, string> = {
+    'image/jpeg': 'jpg',
+    'image/png': 'png',
+    'image/webp': 'webp',
+  }
+
+  // Membuat nama file unik untuk R2
+  const imageKey = `${session.userId}/${noteId}/${crypto.randomUUID()}.${extensions[file.type]}`
+
+  // Mengambil isi file foto
+  const imageData = await file.arrayBuffer()
+
+  // Menyimpan foto ke R2
+  await c.env.BUCKET.put(imageKey, imageData, {
+    httpMetadata: {
+      contentType: file.type,
+    },
+  })
+
+  try {
+    // Menyimpan informasi foto ke database
+    const [newPhoto] = await db
+      .insert(notePhotos)
+      .values({
+        id: crypto.randomUUID(),
+        noteId,
+        imageKey,
+      })
+      .returning()
+
+    return c.json({
+      pesan: 'Foto berhasil diunggah.',
+      photo: newPhoto,
+    }, 201)
+  } catch (error) {
+    // Menghapus foto dari R2 jika penyimpanan database gagal
+    await c.env.BUCKET.delete(imageKey)
+    throw error
+  }
+})
+
+ // Mengambil daftar foto dokumentasi dari sebuah catatan
+app.get('/api/notes/:noteId/photos', async (c) => {
+  // Mengambil ID session dari cookie
+  const sessionId = getCookie(c, 'study-planner-session')
+
+  if (!sessionId) {
+    return c.json({ pesan: 'Silakan login terlebih dahulu.' }, 401)
+  }
+
+  const db = createDb(c.env.DB)
+
+  // Memeriksa session pengguna
+  const [session] = await db
+    .select()
+    .from(sessions)
+    .where(eq(sessions.id, sessionId))
+    .limit(1)
+
+  if (!session || session.expiresAt <= Math.floor(Date.now() / 1000)) {
+    return c.json({ pesan: 'Session tidak valid.' }, 401)
+  }
+
+  // Mengambil ID catatan dari URL
+  const noteId = c.req.param('noteId')
+
+  // Memastikan catatan dimiliki pengguna yang sedang login
+  const [existingNote] = await db
+    .select()
+    .from(notes)
+    .where(
+      and(
+        eq(notes.id, noteId),
+        eq(notes.userId, session.userId),
+      ),
+    )
+    .limit(1)
+
+  if (!existingNote) {
+    return c.json({ pesan: 'Catatan tidak ditemukan.' }, 404)
+  }
+
+  // Mengambil daftar foto dari database
+  const photos = await db
+    .select({
+      id: notePhotos.id,
+      createdAt: notePhotos.createdAt,
+    })
+    .from(notePhotos)
+    .where(eq(notePhotos.noteId, noteId))
+
+  // Mengirim daftar foto ke frontend
+  return c.json({
+    pesan: 'Daftar foto berhasil diambil.',
+    photos: photos.map((photo) => ({
+      ...photo,
+      url: `/api/notes/${noteId}/photos/${photo.id}`,
+    })),
+  })
+})
+
+ // Menampilkan foto dokumentasi dari R2
+app.get('/api/notes/:noteId/photos/:photoId', async (c) => {
+  // Mengambil ID session dari cookie
+  const sessionId = getCookie(c, 'study-planner-session')
+
+  if (!sessionId) {
+    return c.json({ pesan: 'Silakan login terlebih dahulu.' }, 401)
+  }
+
+  const db = createDb(c.env.DB)
+
+  // Memeriksa session pengguna
+  const [session] = await db
+    .select()
+    .from(sessions)
+    .where(eq(sessions.id, sessionId))
+    .limit(1)
+
+  if (!session || session.expiresAt <= Math.floor(Date.now() / 1000)) {
+    return c.json({ pesan: 'Session tidak valid.' }, 401)
+  }
+
+  // Mengambil ID catatan dan foto dari URL
+  const noteId = c.req.param('noteId')
+  const photoId = c.req.param('photoId')
+
+  // Memastikan catatan dimiliki pengguna yang sedang login
+  const [existingNote] = await db
+    .select()
+    .from(notes)
+    .where(
+      and(
+        eq(notes.id, noteId),
+        eq(notes.userId, session.userId),
+      ),
+    )
+    .limit(1)
+
+  if (!existingNote) {
+    return c.json({ pesan: 'Catatan tidak ditemukan.' }, 404)
+  }
+
+  // Mencari foto berdasarkan ID dan catatan
+  const [photo] = await db
+    .select()
+    .from(notePhotos)
+    .where(
+      and(
+        eq(notePhotos.id, photoId),
+        eq(notePhotos.noteId, noteId),
+      ),
+    )
+    .limit(1)
+
+  if (!photo) {
+    return c.json({ pesan: 'Foto tidak ditemukan.' }, 404)
+  }
+
+  // Mengambil file gambar dari R2
+  const image = await c.env.BUCKET.get(photo.imageKey)
+
+  if (!image) {
+    return c.json({ pesan: 'File gambar tidak ditemukan.' }, 404)
+  }
+
+  // Mengirim gambar ke browser
+  return new Response(image.body, {
+    headers: {
+      'Content-Type': image.httpMetadata?.contentType || 'application/octet-stream',
+      'Cache-Control': 'private, no-store',
+    },
+  })
+})
+
+// Menghapus foto dokumentasi dari R2
+app.delete('/api/notes/:noteId/photos/:photoId', async (c) => {
+  // Mengambil ID session dari cookie
+  const sessionId = getCookie(c, 'study-planner-session')
+
+  if (!sessionId) {
+    return c.json({ pesan: 'Silakan login terlebih dahulu.' }, 401)
+  }
+
+  const db = createDb(c.env.DB)
+
+  // Memeriksa session pengguna
+  const [session] = await db
+    .select()
+    .from(sessions)
+    .where(eq(sessions.id, sessionId))
+    .limit(1)
+
+  if (!session || session.expiresAt <= Math.floor(Date.now() / 1000)) {
+    return c.json({ pesan: 'Session tidak valid.' }, 401)
+  }
+
+  // Mengambil ID catatan dan foto dari URL
+  const noteId = c.req.param('noteId')
+  const photoId = c.req.param('photoId')
+
+  // Memastikan catatan dimiliki pengguna yang sedang login
+  const [existingNote] = await db
+    .select()
+    .from(notes)
+    .where(
+      and(
+        eq(notes.id, noteId),
+        eq(notes.userId, session.userId),
+      ),
+    )
+    .limit(1)
+
+  if (!existingNote) {
+    return c.json({ pesan: 'Catatan tidak ditemukan.' }, 404)
+  }
+
+  // Mencari foto yang akan dihapus
+  const [photo] = await db
+    .select()
+    .from(notePhotos)
+    .where(
+      and(
+        eq(notePhotos.id, photoId),
+        eq(notePhotos.noteId, noteId),
+      ),
+    )
+    .limit(1)
+
+  if (!photo) {
+    return c.json({ pesan: 'Foto tidak ditemukan.' }, 404)
+  }
+
+  // Menghapus file foto dari R2
+  await c.env.BUCKET.delete(photo.imageKey)
+
+  // Menghapus informasi foto dari database
+  await db
+    .delete(notePhotos)
+    .where(eq(notePhotos.id, photoId))
+
+  return c.json({
+    pesan: 'Foto berhasil dihapus.',
+  })
+})
+
 // Menjadikan aplikasi Hono sebagai backend Cloudflare Worker
 export default app
