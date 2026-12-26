@@ -24,6 +24,35 @@ const notes = ref<{
 const noteTitle = ref('')
 const noteContent = ref('')
 
+// Menyimpan daftar foto setiap catatan
+const notePhotos = ref<Record<string, {
+  id: string
+  createdAt: number
+  url: string
+}[]>>({})
+
+// Menyimpan file foto yang dipilih
+const selectedPhotos = ref<Record<string, File | null>>({})
+
+// Menyimpan status upload foto
+const uploadingNoteId = ref<string | null>(null)
+
+// Menyimpan pesan kesalahan foto
+const photoError = ref('')
+
+// Menyimpan URL foto yang sedang diperbesar
+const previewPhoto = ref('')
+
+// Membuka foto dalam tampilan besar
+function openPhoto(url: string) {
+  previewPhoto.value = url
+}
+
+// Menutup tampilan foto
+function closePhoto() {
+  previewPhoto.value = ''
+}
+
 // Menyimpan input catatan yang sedang diedit
 const editingNoteId = ref<string | null>(null)
 const editTitle = ref('')
@@ -43,7 +72,7 @@ async function fetchSubject() {
   errorMessage.value = ''
 
   try {
-    // Mengambil daftar mata kuliah dari backend
+    // Mengambil daftar mata kuliah
     const response = await fetch('/api/subjects')
     const result = await response.json()
 
@@ -51,12 +80,11 @@ async function fetchSubject() {
       throw new Error(result.pesan || 'Gagal mengambil data.')
     }
 
-    // Mencari mata kuliah sesuai ID pada URL
+    // Mencari mata kuliah berdasarkan ID URL
     subject.value = result.subjects.find(
       (item: { id: string }) => item.id === subjectId,
     ) || null
 
-    // Memeriksa apakah mata kuliah ditemukan
     if (!subject.value) {
       errorMessage.value = 'Mata kuliah tidak ditemukan.'
       return
@@ -66,9 +94,7 @@ async function fetchSubject() {
     await fetchNotes()
   } catch (error) {
     errorMessage.value =
-      error instanceof Error
-        ? error.message
-        : 'Terjadi kesalahan.'
+      error instanceof Error ? error.message : 'Terjadi kesalahan.'
   } finally {
     isLoading.value = false
   }
@@ -83,8 +109,147 @@ async function fetchNotes() {
     throw new Error(result.pesan || 'Gagal mengambil catatan.')
   }
 
-  // Menyimpan daftar catatan ke halaman
+  // Menyimpan daftar catatan
   notes.value = result.notes
+
+  // Mengambil dokumentasi foto setiap catatan
+  await fetchAllNotePhotos()
+}
+
+// Mengambil foto dari satu catatan
+async function fetchNotePhotos(noteId: string) {
+  const response = await fetch(`/api/notes/${noteId}/photos`)
+  const result = await response.json()
+
+  if (!response.ok) {
+    throw new Error(result.pesan || 'Gagal mengambil foto.')
+  }
+
+  // Menyimpan foto berdasarkan ID catatan
+  notePhotos.value[noteId] = result.photos
+}
+
+// Mengambil foto dari seluruh catatan
+async function fetchAllNotePhotos() {
+  for (const note of notes.value) {
+    await fetchNotePhotos(note.id)
+  }
+}
+
+// Memilih file foto
+function selectPhoto(noteId: string, event: Event) {
+  const target = event.target as HTMLInputElement
+  const file = target.files?.[0] || null
+
+  photoError.value = ''
+
+  if (!file) {
+    selectedPhotos.value[noteId] = null
+    return
+  }
+
+  // Memeriksa format foto
+  const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
+
+  if (!allowedTypes.includes(file.type)) {
+    photoError.value = 'Format foto harus JPG, PNG, atau WEBP.'
+    selectedPhotos.value[noteId] = null
+    target.value = ''
+    return
+  }
+
+  // Memeriksa ukuran foto maksimal 5 MB
+  if (file.size > 5 * 1024 * 1024) {
+    photoError.value = 'Ukuran foto maksimal 5 MB.'
+    selectedPhotos.value[noteId] = null
+    target.value = ''
+    return
+  }
+
+  selectedPhotos.value[noteId] = file
+}
+
+// Mengunggah foto dokumentasi
+async function uploadPhoto(noteId: string) {
+  const file = selectedPhotos.value[noteId]
+
+  if (!file) {
+    photoError.value = 'Pilih foto terlebih dahulu.'
+    return
+  }
+
+  uploadingNoteId.value = noteId
+  photoError.value = ''
+
+  try {
+    // Menyiapkan file untuk dikirim ke backend
+    const formData = new FormData()
+    formData.append('photo', file)
+
+    // Mengirim foto ke backend
+    const response = await fetch(`/api/notes/${noteId}/photos`, {
+      method: 'POST',
+      body: formData,
+    })
+
+    const result = await response.json()
+
+    if (!response.ok) {
+      throw new Error(result.pesan || 'Gagal mengunggah foto.')
+    }
+
+    // Mengosongkan pilihan file
+    selectedPhotos.value[noteId] = null
+
+    // Memperbarui daftar foto
+    await fetchNotePhotos(noteId)
+
+    // Mengosongkan input file
+    const input = document.getElementById(
+      `photo-${noteId}`,
+    ) as HTMLInputElement | null
+
+    if (input) {
+      input.value = ''
+    }
+  } catch (error) {
+    photoError.value =
+      error instanceof Error ? error.message : 'Terjadi kesalahan.'
+  } finally {
+    uploadingNoteId.value = null
+  }
+}
+
+// Menghapus foto dokumentasi
+async function deletePhoto(noteId: string, photoId: string) {
+  // Meminta konfirmasi sebelum menghapus foto
+  if (!window.confirm('Yakin ingin menghapus foto ini?')) {
+    return
+  }
+
+  photoError.value = ''
+
+  try {
+    // Mengirim permintaan hapus ke backend
+    const response = await fetch(
+      `/api/notes/${noteId}/photos/${photoId}`,
+      {
+        method: 'DELETE',
+      },
+    )
+
+    const result = await response.json()
+
+    if (!response.ok) {
+      throw new Error(result.pesan || 'Gagal menghapus foto.')
+    }
+
+    // Memperbarui daftar foto
+    await fetchNotePhotos(noteId)
+  } catch (error) {
+    photoError.value =
+      error instanceof Error ? error.message : 'Terjadi kesalahan.'
+  }
 }
 
 // Menampilkan form tambah catatan
@@ -103,7 +268,6 @@ function closeNoteForm() {
 
 // Menyimpan catatan baru
 async function saveNote() {
-  // Memeriksa kelengkapan input
   if (!noteTitle.value.trim() || !noteContent.value.trim()) {
     noteError.value = 'Judul dan isi catatan harus diisi.'
     return
@@ -134,13 +298,10 @@ async function saveNote() {
     // Memperbarui daftar catatan
     await fetchNotes()
 
-    // Mengosongkan dan menutup form
     closeNoteForm()
   } catch (error) {
     noteError.value =
-      error instanceof Error
-        ? error.message
-        : 'Terjadi kesalahan.'
+      error instanceof Error ? error.message : 'Terjadi kesalahan.'
   } finally {
     isSaving.value = false
   }
@@ -164,7 +325,6 @@ function cancelEdit() {
 
 // Menyimpan perubahan catatan
 async function updateNote(noteId: string) {
-  // Memeriksa kelengkapan input
   if (!editTitle.value.trim() || !editContent.value.trim()) {
     noteError.value = 'Judul dan isi catatan harus diisi.'
     return
@@ -192,16 +352,11 @@ async function updateNote(noteId: string) {
       throw new Error(result.pesan || 'Gagal mengubah catatan.')
     }
 
-    // Memperbarui daftar catatan
     await fetchNotes()
-
-    // Menutup form edit
     cancelEdit()
   } catch (error) {
     noteError.value =
-      error instanceof Error
-        ? error.message
-        : 'Terjadi kesalahan.'
+      error instanceof Error ? error.message : 'Terjadi kesalahan.'
   } finally {
     isUpdating.value = false
   }
@@ -209,7 +364,6 @@ async function updateNote(noteId: string) {
 
 // Menghapus catatan
 async function deleteNote(noteId: string) {
-  // Meminta konfirmasi sebelum menghapus
   if (!window.confirm('Yakin ingin menghapus catatan ini?')) {
     return
   }
@@ -230,11 +384,13 @@ async function deleteNote(noteId: string) {
 
     // Memperbarui daftar catatan
     await fetchNotes()
+
+    // Menghapus data foto dari tampilan
+    delete notePhotos.value[noteId]
+    delete selectedPhotos.value[noteId]
   } catch (error) {
     noteError.value =
-      error instanceof Error
-        ? error.message
-        : 'Terjadi kesalahan.'
+      error instanceof Error ? error.message : 'Terjadi kesalahan.'
   }
 }
 
@@ -269,7 +425,6 @@ onMounted(() => {
         <div class="card-header">
           <h2>Catatan Materi</h2>
 
-          <!-- Tombol membuka form catatan -->
           <button
             v-if="!showNoteForm"
             class="add-button"
@@ -301,7 +456,6 @@ onMounted(() => {
             ></textarea>
           </div>
 
-          <!-- Menampilkan pesan kesalahan form -->
           <p v-if="noteError" class="error-message">
             {{ noteError }}
           </p>
@@ -315,29 +469,24 @@ onMounted(() => {
               Batal
             </button>
 
-            <button
-              type="submit"
-              class="add-button"
-              :disabled="isSaving"
-            >
+            <button type="submit" class="add-button" :disabled="isSaving">
               {{ isSaving ? 'Menyimpan...' : 'Simpan Catatan' }}
             </button>
           </div>
         </form>
 
-        <!-- Menampilkan pesan kesalahan edit atau hapus -->
         <p v-if="noteError && !showNoteForm" class="error-message">
           {{ noteError }}
         </p>
 
-        <!-- Menampilkan catatan jika tersedia -->
+        <!-- Menampilkan daftar catatan -->
         <div v-if="notes.length > 0" class="note-list">
           <div
             v-for="note in notes"
             :key="note.id"
             class="note-item"
           >
-            <!-- Menampilkan form ketika catatan sedang diedit -->
+            <!-- Form edit catatan -->
             <form
               v-if="editingNoteId === note.id"
               class="note-form"
@@ -380,17 +529,13 @@ onMounted(() => {
               </div>
             </form>
 
-            <!-- Menampilkan catatan dalam mode biasa -->
+            <!-- Tampilan catatan biasa -->
             <template v-else>
               <h3>{{ note.title }}</h3>
               <p>{{ note.content }}</p>
 
-              <!-- Tombol edit dan hapus catatan -->
               <div class="note-actions">
-                <button
-                  class="edit-button"
-                  @click="openEditForm(note)"
-                >
+                <button class="edit-button" @click="openEditForm(note)">
                   Edit
                 </button>
 
@@ -401,23 +546,101 @@ onMounted(() => {
                   Hapus
                 </button>
               </div>
+
+              <!-- Dokumentasi foto untuk catatan ini -->
+              <div class="photo-section">
+                <h4>Dokumentasi Pembelajaran</h4>
+
+                <div class="photo-upload">
+                  <input
+                    :id="`photo-${note.id}`"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    @change="selectPhoto(note.id, $event)"
+                  />
+
+                  <button
+                    class="add-button"
+                    :disabled="uploadingNoteId === note.id || !selectedPhotos[note.id]"
+                    @click="uploadPhoto(note.id)"
+                  >
+                    {{
+                      uploadingNoteId === note.id
+                        ? 'Mengunggah...'
+                        : 'Upload Foto'
+                    }}
+                  </button>
+                </div>
+
+                <p v-if="photoError" class="error-message">
+                  {{ photoError }}
+                </p>
+
+                <!-- Menampilkan daftar foto -->
+                <div
+                  v-if="notePhotos[note.id]?.length"
+                  class="photo-list"
+                >
+                  <div
+                    v-for="photo in notePhotos[note.id]"
+                    :key="photo.id"
+                    class="photo-item"
+                  >
+                    <!-- Menampilkan foto yang bisa diklik untuk diperbesar -->
+                    <img
+                      :src="photo.url"
+                      :alt="`Dokumentasi ${note.title}`"
+                      @click="openPhoto(photo.url)"
+                      title="Klik untuk memperbesar"
+                    />
+
+                    <button
+                      class="delete-button"
+                      @click="deletePhoto(note.id, photo.id)"
+                    >
+                      Hapus Foto
+                    </button>
+                  </div>
+                </div>
+
+                <p
+                  v-else
+                  class="empty-message"
+                >
+                  Belum ada dokumentasi foto untuk catatan ini.
+                </p>
+              </div>
             </template>
           </div>
         </div>
 
-        <!-- Menampilkan pesan jika belum ada catatan -->
         <p v-else-if="!showNoteForm" class="empty-message">
           Belum ada catatan materi.
         </p>
       </div>
-
-      <!-- Bagian dokumentasi pembelajaran -->
-      <div class="content-card">
-        <h2>Dokumentasi Pembelajaran</h2>
-        <p>Belum ada dokumentasi foto.</p>
-      </div>
     </template>
   </section>
+  <!-- Tampilan foto dalam ukuran besar -->
+  <div
+    v-if="previewPhoto"
+    class="photo-modal"
+    @click="closePhoto"
+  >
+    <!-- Tombol untuk menutup preview -->
+    <button
+      class="close-preview"
+      @click.stop="closePhoto"
+    >
+      &times;
+    </button>
+
+    <!-- Foto yang diperbesar -->
+    <img
+      :src="previewPhoto"
+      alt="Preview dokumentasi"
+      @click.stop
+    />
+  </div>
 </template>
 
 <style scoped>
@@ -426,19 +649,17 @@ onMounted(() => {
   width: 100%;
 }
 
-/* Mengatur bagian judul halaman */
+/* Mengatur judul halaman */
 .page-header {
   margin-bottom: 24px;
 }
 
-/* Mengatur judul mata kuliah */
 .page-header h1 {
   color: #302b2a;
   font-size: 24px;
   font-weight: 700;
 }
 
-/* Mengatur deskripsi mata kuliah */
 .page-header p {
   margin-top: 8px;
   color: #77716b;
@@ -454,7 +675,7 @@ onMounted(() => {
   background: #ffffff;
 }
 
-/* Mengatur bagian judul dan tombol */
+/* Mengatur judul dan tombol kartu */
 .card-header {
   display: flex;
   align-items: center;
@@ -463,13 +684,12 @@ onMounted(() => {
   margin-bottom: 16px;
 }
 
-/* Mengatur judul kartu */
 .content-card h2 {
   color: #302b2a;
   font-size: 18px;
 }
 
-/* Mengatur tombol tambah dan simpan */
+/* Mengatur tombol utama */
 .add-button {
   padding: 10px 16px;
   border: none;
@@ -479,18 +699,16 @@ onMounted(() => {
   cursor: pointer;
 }
 
-/* Mengatur kondisi tombol nonaktif */
 .add-button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
-/* Mengatur form catatan */
+/* Mengatur form */
 .note-form {
   margin-bottom: 20px;
 }
 
-/* Mengatur setiap kelompok input */
 .form-group {
   display: flex;
   flex-direction: column;
@@ -498,14 +716,12 @@ onMounted(() => {
   margin-bottom: 16px;
 }
 
-/* Mengatur label input */
 .form-group label {
   color: #302b2a;
   font-size: 14px;
   font-weight: 600;
 }
 
-/* Mengatur input dan textarea */
 .form-group input,
 .form-group textarea {
   width: 100%;
@@ -516,7 +732,6 @@ onMounted(() => {
   font: inherit;
 }
 
-/* Mengatur textarea */
 .form-group textarea {
   resize: vertical;
 }
@@ -528,7 +743,6 @@ onMounted(() => {
   gap: 10px;
 }
 
-/* Mengatur tombol batal */
 .cancel-button {
   padding: 10px 16px;
   border: 1px solid #e5e1dc;
@@ -545,7 +759,6 @@ onMounted(() => {
   gap: 12px;
 }
 
-/* Mengatur setiap catatan */
 .note-item {
   padding: 16px;
   border: 1px solid #e5e1dc;
@@ -553,14 +766,12 @@ onMounted(() => {
   background: #fffdfb;
 }
 
-/* Mengatur judul catatan */
 .note-item h3 {
   margin-bottom: 8px;
   color: #302b2a;
   font-size: 16px;
 }
 
-/* Mengatur isi catatan */
 .note-item p,
 .empty-message {
   color: #77716b;
@@ -576,7 +787,6 @@ onMounted(() => {
   margin-top: 14px;
 }
 
-/* Mengatur tombol edit */
 .edit-button,
 .delete-button {
   padding: 7px 13px;
@@ -585,16 +795,105 @@ onMounted(() => {
   cursor: pointer;
 }
 
-/* Mengatur warna tombol edit */
 .edit-button {
   background: #f5e8e9;
   color: #922f3d;
 }
 
-/* Mengatur warna tombol hapus */
 .delete-button {
   background: #fbeaea;
   color: #c0392b;
+}
+
+/* Mengatur bagian dokumentasi foto */
+.photo-section {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e1dc;
+}
+
+.photo-section h4 {
+  margin-bottom: 12px;
+  color: #302b2a;
+  font-size: 15px;
+}
+
+/* Mengatur input dan tombol upload */
+.photo-upload {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.photo-upload input {
+  max-width: 100%;
+  color: #77716b;
+  font-size: 13px;
+}
+
+/* Mengatur daftar dokumentasi */
+.photo-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.photo-item {
+  overflow: hidden;
+  border: 1px solid #e5e1dc;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+/* Mengatur foto dokumentasi */
+.photo-item img {
+  display: block;
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  cursor: zoom-in;
+  transition: transform 0.2s;
+}
+
+.photo-item .delete-button {
+  margin: 10px;
+}
+
+/* Mengatur latar belakang preview */
+.photo-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+  background: rgba(0, 0, 0, 0.85);
+  cursor: zoom-out;
+}
+
+/* Mengatur ukuran foto preview */
+.photo-modal img {
+  max-width: 90%;
+  max-height: 85vh;
+  object-fit: contain;
+  border-radius: 8px;
+  cursor: default;
+}
+
+/* Mengatur tombol tutup preview */
+.close-preview {
+  position: absolute;
+  top: 20px;
+  right: 30px;
+  border: none;
+  background: transparent;
+  color: white;
+  font-size: 36px;
+  cursor: pointer;
 }
 
 /* Mengatur pesan kesalahan */
@@ -608,6 +907,15 @@ onMounted(() => {
   .card-header {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .photo-upload {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .photo-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 </style>
