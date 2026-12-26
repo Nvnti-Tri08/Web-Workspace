@@ -10,8 +10,8 @@ import { getCookie, setCookie } from 'hono/cookie'
 // Mengimpor koneksi database
 import { createDb } from './db'
 
-// Mengimpor tabel pengguna, sesi, mata kuliah, dan catatan
-import { users, sessions, subjects, notes } from './db/schema'
+// Mengimpor tabel pengguna, sesi, mata kuliah, catatan, dan foto
+import { users, sessions, subjects, notes, notePhotos } from './db/schema'
 
 // Mengimpor fungsi untuk mengelola password
 import { hashPassword, verifyPassword } from './auth'
