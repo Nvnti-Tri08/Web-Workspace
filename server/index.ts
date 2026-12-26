@@ -10,8 +10,8 @@ import { getCookie, setCookie } from 'hono/cookie'
 // Mengimpor koneksi database
 import { createDb } from './db'
 
-// Mengimpor tabel pengguna, session, dan subjects
-import { users, sessions, subjects } from './db/schema'
+// Mengimpor tabel pengguna, sesi, mata kuliah, dan catatan
+import { users, sessions, subjects, notes } from './db/schema'
 
 // Mengimpor fungsi untuk mengelola password
 import { hashPassword, verifyPassword } from './auth'
@@ -505,6 +505,241 @@ app.delete('/api/subjects/:id', async (c) => {
   return c.json({
     pesan: 'Mata kuliah berhasil dihapus.',
   })
+})
+
+
+// Mengambil daftar catatan berdasarkan mata kuliah
+app.get('/api/subjects/:id/notes', async (c) => {
+  // Mengambil cookie sesi pengguna
+  const sessionId = getCookie(c, 'study-planner-session')
+
+  if (!sessionId) {
+    return c.json({ pesan: 'Silakan login terlebih dahulu.' }, 401)
+  }
+
+  const db = createDb(c.env.DB)
+
+  // Memeriksa sesi pengguna
+  const [session] = await db
+    .select()
+    .from(sessions)
+    .where(eq(sessions.id, sessionId))
+    .limit(1)
+
+  if (!session || session.expiresAt <= Math.floor(Date.now() / 1000)) {
+    return c.json({ pesan: 'Sesi tidak valid.' }, 401)
+  }
+
+  // Memeriksa kepemilikan mata kuliah
+  const [subject] = await db
+    .select()
+    .from(subjects)
+    .where(
+      and(
+        eq(subjects.id, c.req.param('id')),
+        eq(subjects.userId, session.userId),
+      ),
+    )
+    .limit(1)
+
+  if (!subject) {
+    return c.json({ pesan: 'Mata kuliah tidak ditemukan.' }, 404)
+  }
+
+  // Mengambil catatan milik mata kuliah
+  const subjectNotes = await db
+    .select()
+    .from(notes)
+    .where(
+      and(
+        eq(notes.subjectId, subject.id),
+        eq(notes.userId, session.userId),
+      ),
+    )
+
+  return c.json({ notes: subjectNotes })
+})
+
+// Menambahkan catatan baru pada mata kuliah
+app.post('/api/subjects/:id/notes', async (c) => {
+  // Mengambil cookie sesi pengguna
+  const sessionId = getCookie(c, 'study-planner-session')
+
+  if (!sessionId) {
+    return c.json({ pesan: 'Silakan login terlebih dahulu.' }, 401)
+  }
+
+  const db = createDb(c.env.DB)
+
+  // Memeriksa sesi pengguna
+  const [session] = await db
+    .select()
+    .from(sessions)
+    .where(eq(sessions.id, sessionId))
+    .limit(1)
+
+  if (!session || session.expiresAt <= Math.floor(Date.now() / 1000)) {
+    return c.json({ pesan: 'Sesi tidak valid.' }, 401)
+  }
+
+  // Memeriksa kepemilikan mata kuliah
+  const [subject] = await db
+    .select()
+    .from(subjects)
+    .where(
+      and(
+        eq(subjects.id, c.req.param('id')),
+        eq(subjects.userId, session.userId),
+      ),
+    )
+    .limit(1)
+
+  if (!subject) {
+    return c.json({ pesan: 'Mata kuliah tidak ditemukan.' }, 404)
+  }
+
+  // Mengambil judul dan isi catatan dari permintaan
+  const body = await c.req.json<{
+    title: string
+    content: string
+  }>()
+
+  // Memeriksa apakah judul dan isi catatan sudah diisi
+  if (!body.title?.trim() || !body.content?.trim()) {
+    return c.json({ pesan: 'Judul dan isi catatan wajib diisi.' }, 400)
+  }
+
+  // Menyimpan catatan ke database
+  const [newNote] = await db
+    .insert(notes)
+    .values({
+      // Membuat ID unik untuk catatan
+      id: crypto.randomUUID(),
+
+      userId: session.userId,
+      subjectId: subject.id,
+      title: body.title.trim(),
+      content: body.content.trim(),
+    })
+    .returning()
+
+  return c.json(
+    { pesan: 'Catatan berhasil ditambahkan.', note: newNote },
+    201,
+  )
+})
+
+// Mengedit catatan berdasarkan ID
+app.put('/api/notes/:noteId', async (c) => {
+  // Mengambil ID session dari cookie
+  const sessionId = getCookie(c, 'study-planner-session')
+
+  if (!sessionId) {
+    return c.json({ pesan: 'Silakan login terlebih dahulu.' }, 401)
+  }
+
+  const db = createDb(c.env.DB)
+
+  // Memeriksa session pengguna
+  const [session] = await db
+    .select()
+    .from(sessions)
+    .where(eq(sessions.id, sessionId))
+    .limit(1)
+
+  if (!session || session.expiresAt <= Math.floor(Date.now() / 1000)) {
+    return c.json({ pesan: 'Session tidak valid.' }, 401)
+  }
+
+  // Mengambil ID catatan dari URL
+  const noteId = c.req.param('noteId')
+
+  // Mengambil perubahan judul dan isi catatan
+  const body = await c.req.json<{
+    title: string
+    content: string
+  }>()
+
+  // Memeriksa kelengkapan catatan
+  const title = body.title?.trim()
+  const content = body.content?.trim()
+
+  if (!title || !content) {
+    return c.json({ pesan: 'Judul dan isi catatan wajib diisi.' }, 400)
+  }
+
+  // Memeriksa kepemilikan catatan
+  const [existingNote] = await db
+    .select()
+    .from(notes)
+    .where(
+      and(
+        eq(notes.id, noteId),
+        eq(notes.userId, session.userId),
+      ),
+    )
+    .limit(1)
+
+  if (!existingNote) {
+    return c.json({ pesan: 'Catatan tidak ditemukan.' }, 404)
+  }
+
+  // Memperbarui catatan
+  await db
+    .update(notes)
+    .set({ title, content })
+    .where(eq(notes.id, noteId))
+
+  return c.json({ pesan: 'Catatan berhasil diperbarui.' })
+})
+
+// Menghapus catatan berdasarkan ID
+app.delete('/api/notes/:noteId', async (c) => {
+  // Mengambil ID session dari cookie
+  const sessionId = getCookie(c, 'study-planner-session')
+
+  if (!sessionId) {
+    return c.json({ pesan: 'Silakan login terlebih dahulu.' }, 401)
+  }
+
+  const db = createDb(c.env.DB)
+
+  // Memeriksa session pengguna
+  const [session] = await db
+    .select()
+    .from(sessions)
+    .where(eq(sessions.id, sessionId))
+    .limit(1)
+
+  if (!session || session.expiresAt <= Math.floor(Date.now() / 1000)) {
+    return c.json({ pesan: 'Session tidak valid.' }, 401)
+  }
+
+  // Mengambil ID catatan dari URL
+  const noteId = c.req.param('noteId')
+
+  // Memeriksa kepemilikan catatan
+  const [existingNote] = await db
+    .select()
+    .from(notes)
+    .where(
+      and(
+        eq(notes.id, noteId),
+        eq(notes.userId, session.userId),
+      ),
+    )
+    .limit(1)
+
+  if (!existingNote) {
+    return c.json({ pesan: 'Catatan tidak ditemukan.' }, 404)
+  }
+
+  // Menghapus catatan dari database
+  await db
+    .delete(notes)
+    .where(eq(notes.id, noteId))
+
+  return c.json({ pesan: 'Catatan berhasil dihapus.' })
 })
 
 // Menjadikan aplikasi Hono sebagai backend Cloudflare Worker
