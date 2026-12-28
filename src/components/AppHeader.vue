@@ -25,31 +25,8 @@ const userInitial = userName.charAt(0).toUpperCase()
 <template>
   <!-- Header bagian atas aplikasi -->
   <header class="header">
-    <!-- Mengatur posisi tombol notifikasi dan profil -->
+    <!-- Menampilkan informasi pengguna -->
     <div class="header-actions">
-      <!-- Tombol notifikasi -->
-      <button class="notification-button" aria-label="Notifikasi">
-        <!-- Ikon lonceng notifikasi -->
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="22"
-          height="22"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
-          <path d="M10 21h4" />
-        </svg>
-
-        <!-- Titik penanda notifikasi -->
-        <span class="notification-dot"></span>
-      </button>
-
-      <!-- Menampilkan informasi profil pengguna -->
       <div class="profile">
         <div class="profile-avatar">{{ userInitial }}</div>
         <span>{{ userName }}</span>
@@ -70,42 +47,11 @@ const userInitial = userName.charAt(0).toUpperCase()
   border-bottom: 1px solid #e5e1dc;
 }
 
-/* Mengatur posisi dan jarak elemen header */
+/* Mengatur posisi elemen header */
 .header-actions {
   display: flex;
   align-items: center;
   gap: 28px;
-}
-
-/* Mengatur tampilan tombol notifikasi */
-.notification-button {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8px;
-  border: none;
-  border-radius: 10px;
-  background: transparent;
-  color: #302b2a;
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-
-/* Memberikan efek saat tombol notifikasi diarahkan */
-.notification-button:hover {
-  background: #f1efeb;
-}
-
-/* Mengatur titik penanda notifikasi */
-.notification-dot {
-  position: absolute;
-  top: 5px;
-  right: 5px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #5b1825;
 }
 
 /* Mengatur posisi informasi profil */
