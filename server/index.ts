@@ -16,6 +16,9 @@ import noteRoutes from './routes/notes'
 // Mengimpor route jadwal belajar
 import scheduleRoutes from './routes/schedules'
 
+// Mengimpor route tugas
+import taskRoutes from './routes/tasks'
+
 // Membuat aplikasi backend menggunakan Hono
 const app = new Hono<{ Bindings: Env }>()
 
@@ -30,6 +33,9 @@ app.route('/', noteRoutes)
 
 // Menghubungkan route jadwal belajar
 app.route('/', scheduleRoutes)
+
+// Menghubungkan route tugas
+app.route('/', taskRoutes)
 
 // Mengecek apakah backend sudah berjalan 
 app.get('/api/hello', (c) => {
