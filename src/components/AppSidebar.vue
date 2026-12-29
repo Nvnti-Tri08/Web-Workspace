@@ -66,7 +66,7 @@ function logout() {
         Catatan
       </RouterLink>
 
-      <RouterLink to="/schedule" class="menu-item" @click="closeMenu">
+      <RouterLink to="/schedules" class="menu-item" @click="closeMenu">
         Jadwal
       </RouterLink>
 
@@ -102,7 +102,7 @@ function logout() {
 /* Mengatur header dan logo sidebar */
 .sidebar-header {
   padding: 8px 12px 32px;
-}
+} 
 
 .logo {
   margin: 0;

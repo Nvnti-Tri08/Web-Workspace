@@ -9,8 +9,9 @@ import RegisterView from '../views/RegisterView.vue'
 // Mengimpor halaman detail mata kuliah
 import SubjectDetailView from '../views/SubjectDetailView.vue'
 
-// Mengimpor halaman Tugas
+// Mengimpor halaman Tugas dan Jadwal Belajar
 import TasksView from '../views/TasksView.vue'
+import SchedulesView from '../views/SchedulesView.vue'
 
 // Mengatur navigasi halaman aplikasi
 const router = createRouter({
@@ -60,21 +61,28 @@ const router = createRouter({
       name: 'tasks',
       component: TasksView,
     },
+    {
+      // Halaman jadwal belajar
+      path: '/schedules',
+      name: 'schedules',
+      component: SchedulesView,
+    },
   ],
 })
 
-// Memeriksa akses halaman sebelum pengguna berpindaha
+// Memeriksa akses halaman sebelum pengguna berpindah
 router.beforeEach((to) => {
   // Mengambil informasi pengguna dari localStorage
   const user = localStorage.getItem('study-planner-user')
 
-// Menentukan halaman yang membutuhkan login
-const isLoginRequired =
-  to.path === '/dashboard' ||
-  to.path === '/subjects' ||
-  to.path.startsWith('/subjects/') ||
-  to.path === '/tasks'
-  
+  // Menentukan halaman yang membutuhkan login
+  const isLoginRequired =
+    to.path === '/dashboard' ||
+    to.path === '/subjects' ||
+    to.path.startsWith('/subjects/') ||
+    to.path === '/tasks' ||
+    to.path === '/schedules'
+
   // Mengarahkan pengguna ke login jika belum login
   if (isLoginRequired && !user) {
     return '/login'
