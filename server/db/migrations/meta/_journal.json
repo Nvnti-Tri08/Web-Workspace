@@ -22,6 +22,13 @@
       "when": 1798172301125,
       "tag": "0002_graceful_franklin_richards",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1798421031237,
+      "tag": "0003_ambitious_moon_knight",
+      "breakpoints": true
     }
   ]
 }

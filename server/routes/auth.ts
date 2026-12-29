@@ -1,0 +1,207 @@
+import { Hono } from 'hono'
+import { eq } from 'drizzle-orm'
+import { getCookie, setCookie } from 'hono/cookie'
+
+import { createDb } from '../db'
+import { users, sessions } from '../db/schema'
+import { hashPassword, verifyPassword } from '../auth'
+
+// Membuat route khusus untuk autentikasi
+const authRoutes = new Hono<{ Bindings: Env }>()
+
+// Menangani proses registrasi pengguna
+authRoutes.post('/api/register', async (c) => {
+  // Mengambil data dari form registrasi
+  const body = await c.req.json<{
+    name: string
+    email: string
+    password: string
+  }>()
+
+  const { name, email, password } = body
+
+  // Memeriksa kelengkapan data
+  if (!name || !email || !password) {
+    return c.json({ pesan: 'Semua data harus diisi.' }, 400)
+  }
+
+  // Memeriksa format email sederhana
+  if (!email.includes('@') || !email.includes('.')) {
+    return c.json({ pesan: 'Format email tidak valid.' }, 400)
+  }
+
+  // Membuat koneksi ke database
+  const db = createDb(c.env.DB)
+
+  // Mencari akun dengan email yang sama
+  const existingUser = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, email))
+    .limit(1)
+
+  // Menolak registrasi jika email sudah digunakan
+  if (existingUser.length > 0) {
+    return c.json({ pesan: 'Email sudah terdaftar.' }, 409)
+  }
+
+  // Mengubah password menjadi hash
+  const hashedPassword = await hashPassword(password)
+
+  // Menyimpan pengguna baru ke database
+  await db.insert(users).values({
+    id: crypto.randomUUID(),
+    name,
+    email,
+    password: hashedPassword,
+  })
+
+  // Mengirim pesan jika registrasi berhasil
+  return c.json({ pesan: 'Registrasi berhasil.' }, 201)
+})
+
+// Menangani proses login pengguna
+authRoutes.post('/api/login', async (c) => {
+  // Mengambil email dan password dari form login
+  const body = await c.req.json<{
+    email: string
+    password: string
+  }>()
+
+  const { email, password } = body
+
+  // Memeriksa kelengkapan data login
+  if (!email || !password) {
+    return c.json({ pesan: 'Email dan password harus diisi.' }, 400)
+  }
+
+  // Membuat koneksi ke database
+  const db = createDb(c.env.DB)
+
+  // Mencari akun berdasarkan email
+  const result = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, email))
+    .limit(1)
+
+  const user = result[0]
+
+  // Memeriksa apakah akun ditemukan
+  if (!user) {
+    return c.json({ pesan: 'Email atau password salah.' }, 401)
+  }
+
+  // Memeriksa kecocokan password
+  const passwordMatch = await verifyPassword(password, user.password)
+
+  // Menolak login jika password tidak cocok
+  if (!passwordMatch) {
+    return c.json({ pesan: 'Email atau password salah.' }, 401)
+  }
+
+  // Membuat ID session secara acak
+  const sessionId = crypto.randomUUID()
+
+  // Menentukan masa berlaku session selama 7 hari
+  const expiresAt =
+    Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 7
+
+  // Menyimpan session pengguna ke database
+  await db.insert(sessions).values({
+    id: sessionId,
+    userId: user.id,
+    expiresAt,
+  })
+
+  // Mengirim cookie session ke browser
+  setCookie(c, 'study-planner-session', sessionId, {
+    httpOnly: true,
+    secure: true,
+    sameSite: 'Lax',
+    path: '/',
+    maxAge: 60 * 60 * 24 * 7,
+  })
+
+  // Mengirim informasi pengguna jika login berhasil
+  return c.json({
+    pesan: 'Login berhasil.',
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+    },
+  })
+})
+
+// Memeriksa session pengguna yang sedang login
+authRoutes.get('/api/me', async (c) => {
+  // Membaca ID session dari cookie browser
+  const sessionId = getCookie(c, 'study-planner-session')
+
+  // Menolak permintaan jika cookie tidak tersedia
+  if (!sessionId) {
+    return c.json({ pesan: 'Silakan login terlebih dahulu.' }, 401)
+  }
+
+  // Membuat koneksi ke database
+  const db = createDb(c.env.DB)
+
+  // Mencari session berdasarkan ID cookie
+  const result = await db
+    .select()
+    .from(sessions)
+    .where(eq(sessions.id, sessionId))
+    .limit(1)
+
+  const session = result[0]
+
+  // Menolak permintaan jika session tidak ditemukan
+  if (!session) {
+    return c.json({ pesan: 'Session tidak valid.' }, 401)
+  }
+
+  // Memeriksa apakah session sudah kedaluwarsa
+  if (session.expiresAt <= Math.floor(Date.now() / 1000)) {
+    // Menghapus session yang sudah kedaluwarsa
+    await db.delete(sessions).where(eq(sessions.id, sessionId))
+
+    // Menghapus cookie session dari browser
+    setCookie(c, 'study-planner-session', '', {
+      httpOnly: true,
+      secure: true,
+      sameSite: 'Lax',
+      path: '/',
+      maxAge: 0,
+    })
+
+    return c.json({ pesan: 'Session sudah kedaluwarsa.' }, 401)
+  }
+
+  // Mencari pengguna berdasarkan pemilik session
+  const userResult = await db
+    .select({
+      id: users.id,
+      name: users.name,
+      email: users.email,
+    })
+    .from(users)
+    .where(eq(users.id, session.userId))
+    .limit(1)
+
+  const user = userResult[0]
+
+  // Memeriksa apakah akun pengguna masih tersedia
+  if (!user) {
+    return c.json({ pesan: 'Pengguna tidak ditemukan.' }, 401)
+  }
+
+  // Mengirim informasi pengguna yang sedang login
+  return c.json({
+    pesan: 'Session valid.',
+    user,
+  })
+})
+
+// Mengekspor route autentikasi
+export default authRoutes
