@@ -9,6 +9,9 @@ import RegisterView from '../views/RegisterView.vue'
 // Mengimpor halaman detail mata kuliah
 import SubjectDetailView from '../views/SubjectDetailView.vue'
 
+// Mengimpor halaman Tugas
+import TasksView from '../views/TasksView.vue'
+
 // Mengatur navigasi halaman aplikasi
 const router = createRouter({
   // Menggunakan sistem navigasi berdasarkan URL browser
@@ -51,6 +54,12 @@ const router = createRouter({
       name: 'subject-detail',
       component: SubjectDetailView,
     },
+    {
+      // Halaman daftar tugas
+      path: '/tasks',
+      name: 'tasks',
+      component: TasksView,
+    },
   ],
 })
 
@@ -63,8 +72,9 @@ router.beforeEach((to) => {
 const isLoginRequired =
   to.path === '/dashboard' ||
   to.path === '/subjects' ||
-  to.path.startsWith('/subjects/') 
-
+  to.path.startsWith('/subjects/') ||
+  to.path === '/tasks'
+  
   // Mengarahkan pengguna ke login jika belum login
   if (isLoginRequired && !user) {
     return '/login'
