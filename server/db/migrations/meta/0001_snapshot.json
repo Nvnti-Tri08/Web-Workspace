@@ -1,9 +1,97 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "43d04dce-d2b4-4523-8b02-70c26591822a",
-  "prevId": "cf4ff14b-d01c-4d2c-94d1-e756331f143f",
+  "id": "3a1bae76-5c5e-4baf-bb21-c30d3d49f7cd",
+  "prevId": "03c0d3e5-4f26-4c01-b168-c78552ac3b7c",
   "tables": {
+    "course_schedules": {
+      "name": "course_schedules",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "day_of_week": {
+          "name": "day_of_week",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "start_time": {
+          "name": "start_time",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "end_time": {
+          "name": "end_time",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "room": {
+          "name": "room",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "lecturer": {
+          "name": "lecturer",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch())"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "course_schedules_user_id_users_id_fk": {
+          "name": "course_schedules_user_id_users_id_fk",
+          "tableFrom": "course_schedules",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
     "note_photos": {
       "name": "note_photos",
       "columns": {
@@ -74,11 +162,11 @@
           "notNull": true,
           "autoincrement": false
         },
-        "subject_id": {
-          "name": "subject_id",
+        "course_schedule_id": {
+          "name": "course_schedule_id",
           "type": "text",
           "primaryKey": false,
-          "notNull": true,
+          "notNull": false,
           "autoincrement": false
         },
         "title": {
@@ -119,17 +207,17 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "notes_subject_id_subjects_id_fk": {
-          "name": "notes_subject_id_subjects_id_fk",
+        "notes_course_schedule_id_course_schedules_id_fk": {
+          "name": "notes_course_schedule_id_course_schedules_id_fk",
           "tableFrom": "notes",
-          "tableTo": "subjects",
+          "tableTo": "course_schedules",
           "columnsFrom": [
-            "subject_id"
+            "course_schedule_id"
           ],
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
+          "onDelete": "set null",
           "onUpdate": "no action"
         }
       },
@@ -137,8 +225,8 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "subjects": {
-      "name": "subjects",
+    "sessions": {
+      "name": "sessions",
       "columns": {
         "id": {
           "name": "id",
@@ -154,18 +242,11 @@
           "notNull": true,
           "autoincrement": false
         },
-        "name": {
-          "name": "name",
-          "type": "text",
+        "expires_at": {
+          "name": "expires_at",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
-          "autoincrement": false
-        },
-        "description": {
-          "name": "description",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
           "autoincrement": false
         },
         "created_at": {
@@ -179,9 +260,9 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "subjects_user_id_users_id_fk": {
-          "name": "subjects_user_id_users_id_fk",
-          "tableFrom": "subjects",
+        "sessions_user_id_users_id_fk": {
+          "name": "sessions_user_id_users_id_fk",
+          "tableFrom": "sessions",
           "tableTo": "users",
           "columnsFrom": [
             "user_id"
@@ -190,6 +271,115 @@
             "id"
           ],
           "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "study_schedules": {
+      "name": "study_schedules",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "course_schedule_id": {
+          "name": "course_schedule_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "study_date": {
+          "name": "study_date",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "start_time": {
+          "name": "start_time",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "end_time": {
+          "name": "end_time",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'pending'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch())"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "study_schedules_user_id_users_id_fk": {
+          "name": "study_schedules_user_id_users_id_fk",
+          "tableFrom": "study_schedules",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "study_schedules_course_schedule_id_course_schedules_id_fk": {
+          "name": "study_schedules_course_schedule_id_course_schedules_id_fk",
+          "tableFrom": "study_schedules",
+          "tableTo": "course_schedules",
+          "columnsFrom": [
+            "course_schedule_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
           "onUpdate": "no action"
         }
       },
@@ -214,8 +404,8 @@
           "notNull": true,
           "autoincrement": false
         },
-        "subject_id": {
-          "name": "subject_id",
+        "course_schedule_id": {
+          "name": "course_schedule_id",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
@@ -282,12 +472,12 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "tasks_subject_id_subjects_id_fk": {
-          "name": "tasks_subject_id_subjects_id_fk",
+        "tasks_course_schedule_id_course_schedules_id_fk": {
+          "name": "tasks_course_schedule_id_course_schedules_id_fk",
           "tableFrom": "tasks",
-          "tableTo": "subjects",
+          "tableTo": "course_schedules",
           "columnsFrom": [
-            "subject_id"
+            "course_schedule_id"
           ],
           "columnsTo": [
             "id"

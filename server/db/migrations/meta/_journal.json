@@ -5,29 +5,22 @@
     {
       "idx": 0,
       "version": "6",
-      "when": 1796271865415,
-      "tag": "0000_complete_quentin_quire",
+      "when": 1798595533372,
+      "tag": "0000_sour_blizzard",
       "breakpoints": true
     },
     {
       "idx": 1,
       "version": "6",
-      "when": 1796562011455,
-      "tag": "0001_solid_proudstar",
+      "when": 1798632917538,
+      "tag": "0001_far_shooting_star",
       "breakpoints": true
     },
     {
       "idx": 2,
       "version": "6",
-      "when": 1798172301125,
-      "tag": "0002_graceful_franklin_richards",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "6",
-      "when": 1798421031237,
-      "tag": "0003_ambitious_moon_knight",
+      "when": 1798678138979,
+      "tag": "0002_known_bastion",
       "breakpoints": true
     }
   ]
