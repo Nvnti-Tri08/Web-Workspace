@@ -10,15 +10,14 @@ import { getCookie } from 'hono/cookie'
 // Mengimpor koneksi database
 import { createDb } from '../db'
 
-// Mengimpor tabel sesi, jadwal belajar, dan mata kuliah
-import { sessions, studySchedules, subjects } from '../db/schema'
+// Mengimpor tabel sesi, jadwal belajar, dan jadwal mata kuliah
+import { sessions, studySchedules, courseSchedules } from '../db/schema'
 
 // Membuat route jadwal belajar
 const scheduleRoutes = new Hono<{ Bindings: Env }>()
 
 // Menampilkan semua jadwal belajar milik pengguna
 scheduleRoutes.get('/api/schedules', async (c) => {
-  // Mengambil ID sesi dari cookie
   const sessionId = getCookie(c, 'study-planner-session')
 
   if (!sessionId) {
@@ -38,7 +37,7 @@ scheduleRoutes.get('/api/schedules', async (c) => {
     return c.json({ pesan: 'Sesi tidak valid atau sudah berakhir.' }, 401)
   }
 
-  // Mengambil jadwal milik pengguna yang sedang login
+  // Mengambil jadwal belajar milik pengguna
   const schedules = await db
     .select()
     .from(studySchedules)
@@ -68,9 +67,9 @@ scheduleRoutes.post('/api/schedules', async (c) => {
     return c.json({ pesan: 'Sesi tidak valid atau sudah berakhir.' }, 401)
   }
 
-  // Mengambil data jadwal dari request
+  // Mengambil data jadwal dari frontend
   const body = await c.req.json<{
-    subjectId?: string | null
+    courseScheduleId?: string | null
     title: string
     studyDate: string
     startTime: string
@@ -79,41 +78,41 @@ scheduleRoutes.post('/api/schedules', async (c) => {
   }>()
 
   // Memeriksa data wajib
-  if (!body.title || !body.studyDate || !body.startTime || !body.endTime) {
+  if (!body.title?.trim() || !body.studyDate || !body.startTime || !body.endTime) {
     return c.json({ pesan: 'Judul, tanggal, dan waktu jadwal wajib diisi.' }, 400)
   }
 
-  // Memastikan waktu selesai lebih besar dari waktu mulai
+  // Memastikan waktu selesai setelah waktu mulai
   if (body.endTime <= body.startTime) {
     return c.json({ pesan: 'Waktu selesai harus setelah waktu mulai.' }, 400)
   }
 
-  // Memastikan mata kuliah yang dipilih milik pengguna
-  if (body.subjectId) {
-    const [subject] = await db
+  // Memastikan jadwal mata kuliah milik pengguna
+  if (body.courseScheduleId) {
+    const [courseSchedule] = await db
       .select()
-      .from(subjects)
+      .from(courseSchedules)
       .where(
         and(
-          eq(subjects.id, body.subjectId),
-          eq(subjects.userId, session.userId),
+          eq(courseSchedules.id, body.courseScheduleId),
+          eq(courseSchedules.userId, session.userId),
         ),
       )
       .limit(1)
 
-    if (!subject) {
+    if (!courseSchedule) {
       return c.json({ pesan: 'Mata kuliah tidak ditemukan.' }, 404)
     }
   }
 
-  // Menyimpan jadwal baru ke database
+  // Menyimpan jadwal belajar baru
   const id = crypto.randomUUID()
 
   await db.insert(studySchedules).values({
     id,
     userId: session.userId,
-    subjectId: body.subjectId || null,
-    title: body.title,
+    courseScheduleId: body.courseScheduleId || null,
+    title: body.title.trim(),
     studyDate: body.studyDate,
     startTime: body.startTime,
     endTime: body.endTime,
@@ -146,9 +145,9 @@ scheduleRoutes.put('/api/schedules/:id', async (c) => {
 
   const id = c.req.param('id')
 
-  // Mengambil data jadwal yang akan diubah
+  // Mengambil data perubahan jadwal dari frontend
   const body = await c.req.json<{
-    subjectId?: string | null
+    courseScheduleId?: string | null
     title: string
     studyDate: string
     startTime: string
@@ -157,33 +156,40 @@ scheduleRoutes.put('/api/schedules/:id', async (c) => {
     status?: string
   }>()
 
-  if (!body.title || !body.studyDate || !body.startTime || !body.endTime) {
+  // Memeriksa data wajib
+  if (!body.title?.trim() || !body.studyDate || !body.startTime || !body.endTime) {
     return c.json({ pesan: 'Judul, tanggal, dan waktu jadwal wajib diisi.' }, 400)
   }
 
+  // Memeriksa waktu jadwal
   if (body.endTime <= body.startTime) {
     return c.json({ pesan: 'Waktu selesai harus setelah waktu mulai.' }, 400)
   }
 
-  // Memastikan mata kuliah yang dipilih milik pengguna
-  if (body.subjectId) {
-    const [subject] = await db
+  // Memastikan status jadwal valid
+  if (body.status && !['pending', 'in_progress', 'completed'].includes(body.status)) {
+    return c.json({ pesan: 'Status jadwal tidak valid.' }, 400)
+  }
+
+  // Memastikan jadwal mata kuliah milik pengguna
+  if (body.courseScheduleId) {
+    const [courseSchedule] = await db
       .select()
-      .from(subjects)
+      .from(courseSchedules)
       .where(
         and(
-          eq(subjects.id, body.subjectId),
-          eq(subjects.userId, session.userId),
+          eq(courseSchedules.id, body.courseScheduleId),
+          eq(courseSchedules.userId, session.userId),
         ),
       )
       .limit(1)
 
-    if (!subject) {
+    if (!courseSchedule) {
       return c.json({ pesan: 'Mata kuliah tidak ditemukan.' }, 404)
     }
   }
 
-  // Memastikan jadwal milik pengguna yang sedang login
+  // Memastikan jadwal belajar milik pengguna
   const [existingSchedule] = await db
     .select()
     .from(studySchedules)
@@ -199,12 +205,12 @@ scheduleRoutes.put('/api/schedules/:id', async (c) => {
     return c.json({ pesan: 'Jadwal tidak ditemukan.' }, 404)
   }
 
-  // Memperbarui data jadwal
+  // Memperbarui data jadwal belajar
   await db
     .update(studySchedules)
     .set({
-      subjectId: body.subjectId || null,
-      title: body.title,
+      courseScheduleId: body.courseScheduleId || null,
+      title: body.title.trim(),
       studyDate: body.studyDate,
       startTime: body.startTime,
       endTime: body.endTime,
@@ -239,7 +245,7 @@ scheduleRoutes.delete('/api/schedules/:id', async (c) => {
 
   const id = c.req.param('id')
 
-  // Memastikan jadwal milik pengguna yang sedang login
+  // Memastikan jadwal belajar milik pengguna
   const [existingSchedule] = await db
     .select()
     .from(studySchedules)
@@ -255,11 +261,11 @@ scheduleRoutes.delete('/api/schedules/:id', async (c) => {
     return c.json({ pesan: 'Jadwal tidak ditemukan.' }, 404)
   }
 
-  // Menghapus jadwal dari database
+  // Menghapus jadwal belajar
   await db.delete(studySchedules).where(eq(studySchedules.id, id))
 
   return c.json({ pesan: 'Jadwal belajar berhasil dihapus.' })
 })
 
-// Menjadikan route jadwal sebagai export
+// Mengekspor route jadwal belajar
 export default scheduleRoutes

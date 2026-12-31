@@ -1,7 +1,7 @@
 // Mengimpor Hono untuk membuat route backend
 import { Hono } from 'hono'
 
-// Mengimpor fungsi untuk membandingkan dan menggabungkan kondisi
+// Mengimpor fungsi untuk menggabungkan kondisi dan membandingkan data
 import { and, eq } from 'drizzle-orm'
 
 // Mengimpor fungsi untuk membaca cookie
@@ -10,15 +10,14 @@ import { getCookie } from 'hono/cookie'
 // Mengimpor koneksi database
 import { createDb } from '../db'
 
-// Mengimpor tabel sesi, tugas, dan mata kuliah
-import { sessions, tasks, subjects } from '../db/schema'
+// Mengimpor tabel sesi, tugas, dan jadwal mata kuliah
+import { sessions, tasks, courseSchedules } from '../db/schema'
 
 // Membuat route tugas
 const taskRoutes = new Hono<{ Bindings: Env }>()
 
 // Menampilkan semua tugas milik pengguna
 taskRoutes.get('/api/tasks', async (c) => {
-  // Mengambil ID sesi dari cookie
   const sessionId = getCookie(c, 'study-planner-session')
 
   if (!sessionId) {
@@ -38,7 +37,7 @@ taskRoutes.get('/api/tasks', async (c) => {
     return c.json({ pesan: 'Sesi tidak valid atau sudah berakhir.' }, 401)
   }
 
-  // Mengambil tugas milik pengguna yang sedang login
+  // Mengambil tugas milik pengguna
   const userTasks = await db
     .select()
     .from(tasks)
@@ -68,9 +67,9 @@ taskRoutes.post('/api/tasks', async (c) => {
     return c.json({ pesan: 'Sesi tidak valid atau sudah berakhir.' }, 401)
   }
 
-  // Mengambil data tugas dari request
+  // Mengambil data tugas dari frontend
   const body = await c.req.json<{
-    subjectId?: string | null
+    courseScheduleId?: string | null
     title: string
     description?: string | null
     deadline?: number | null
@@ -83,45 +82,45 @@ taskRoutes.post('/api/tasks', async (c) => {
     return c.json({ pesan: 'Judul tugas wajib diisi.' }, 400)
   }
 
-  // Memeriksa pilihan prioritas
+  // Memeriksa prioritas tugas
   const priority = body.priority || 'medium'
 
   if (!['low', 'medium', 'high'].includes(priority)) {
     return c.json({ pesan: 'Prioritas tugas tidak valid.' }, 400)
   }
 
-  // Memeriksa pilihan status
+  // Memeriksa status tugas
   const status = body.status || 'pending'
 
   if (!['pending', 'in_progress', 'completed'].includes(status)) {
     return c.json({ pesan: 'Status tugas tidak valid.' }, 400)
   }
 
-  // Memastikan mata kuliah yang dipilih milik pengguna
-  if (body.subjectId) {
-    const [subject] = await db
+  // Memastikan jadwal mata kuliah milik pengguna
+  if (body.courseScheduleId) {
+    const [courseSchedule] = await db
       .select()
-      .from(subjects)
+      .from(courseSchedules)
       .where(
         and(
-          eq(subjects.id, body.subjectId),
-          eq(subjects.userId, session.userId),
+          eq(courseSchedules.id, body.courseScheduleId),
+          eq(courseSchedules.userId, session.userId),
         ),
       )
       .limit(1)
 
-    if (!subject) {
+    if (!courseSchedule) {
       return c.json({ pesan: 'Mata kuliah tidak ditemukan.' }, 404)
     }
   }
 
-  // Menyimpan tugas baru ke database
+  // Menyimpan tugas baru
   const id = crypto.randomUUID()
 
   await db.insert(tasks).values({
     id,
     userId: session.userId,
-    subjectId: body.subjectId || null,
+    courseScheduleId: body.courseScheduleId || null,
     title: body.title.trim(),
     description: body.description || null,
     deadline: body.deadline ?? null,
@@ -155,9 +154,9 @@ taskRoutes.put('/api/tasks/:id', async (c) => {
 
   const id = c.req.param('id')
 
-  // Mengambil data tugas yang akan diubah
+  // Mengambil data tugas dari frontend
   const body = await c.req.json<{
-    subjectId?: string | null
+    courseScheduleId?: string | null
     title: string
     description?: string | null
     deadline?: number | null
@@ -165,10 +164,12 @@ taskRoutes.put('/api/tasks/:id', async (c) => {
     status?: string
   }>()
 
+  // Memeriksa judul tugas
   if (!body.title?.trim()) {
     return c.json({ pesan: 'Judul tugas wajib diisi.' }, 400)
   }
 
+  // Memeriksa prioritas dan status
   const priority = body.priority || 'medium'
   const status = body.status || 'pending'
 
@@ -180,25 +181,25 @@ taskRoutes.put('/api/tasks/:id', async (c) => {
     return c.json({ pesan: 'Status tugas tidak valid.' }, 400)
   }
 
-  // Memastikan mata kuliah yang dipilih milik pengguna
-  if (body.subjectId) {
-    const [subject] = await db
+  // Memastikan jadwal mata kuliah milik pengguna
+  if (body.courseScheduleId) {
+    const [courseSchedule] = await db
       .select()
-      .from(subjects)
+      .from(courseSchedules)
       .where(
         and(
-          eq(subjects.id, body.subjectId),
-          eq(subjects.userId, session.userId),
+          eq(courseSchedules.id, body.courseScheduleId),
+          eq(courseSchedules.userId, session.userId),
         ),
       )
       .limit(1)
 
-    if (!subject) {
+    if (!courseSchedule) {
       return c.json({ pesan: 'Mata kuliah tidak ditemukan.' }, 404)
     }
   }
 
-  // Memastikan tugas milik pengguna yang sedang login
+  // Memastikan tugas milik pengguna
   const [existingTask] = await db
     .select()
     .from(tasks)
@@ -218,7 +219,7 @@ taskRoutes.put('/api/tasks/:id', async (c) => {
   await db
     .update(tasks)
     .set({
-      subjectId: body.subjectId || null,
+      courseScheduleId: body.courseScheduleId || null,
       title: body.title.trim(),
       description: body.description || null,
       deadline: body.deadline ?? null,
@@ -253,7 +254,7 @@ taskRoutes.delete('/api/tasks/:id', async (c) => {
 
   const id = c.req.param('id')
 
-  // Memastikan tugas milik pengguna yang sedang login
+  // Memastikan tugas milik pengguna
   const [existingTask] = await db
     .select()
     .from(tasks)
@@ -269,11 +270,11 @@ taskRoutes.delete('/api/tasks/:id', async (c) => {
     return c.json({ pesan: 'Tugas tidak ditemukan.' }, 404)
   }
 
-  // Menghapus tugas dari database
+  // Menghapus tugas
   await db.delete(tasks).where(eq(tasks.id, id))
 
   return c.json({ pesan: 'Tugas berhasil dihapus.' })
 })
 
-// Menjadikan route tugas sebagai export
+// Mengekspor route tugas
 export default taskRoutes
