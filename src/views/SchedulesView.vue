@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import CourseSchedulesSection from '../components/CourseSchedulesSection.vue'
 
 // Menyimpan data jadwal belajar
 interface Schedule {
@@ -235,6 +236,8 @@ onMounted(() => {
 </script>
 
 <template>
+  <CourseSchedulesSection />
+
   <div class="schedules-page">
     <!-- Judul halaman dan tombol tambah jadwal -->
     <div class="page-header">

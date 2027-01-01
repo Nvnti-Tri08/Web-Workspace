@@ -131,3 +131,35 @@ export const studySchedules = sqliteTable('study_schedules', {
     .notNull()
     .default(sql`(unixepoch())`),
 })
+
+// Tabel untuk menyimpan jadwal kuliah pengguna
+export const courseSchedules = sqliteTable('course_schedules', {
+  // ID unik setiap jadwal kuliah
+  id: text('id').primaryKey(),
+
+  // Menghubungkan jadwal dengan pemilik akun
+  userId: text('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+
+  // Nama mata kuliah
+  name: text('name').notNull(),
+
+  // Hari pelaksanaan kuliah
+  dayOfWeek: text('day_of_week').notNull(),
+
+  // Waktu mulai dan selesai kuliah
+  startTime: text('start_time').notNull(),
+  endTime: text('end_time').notNull(),
+
+  // Ruangan kuliah
+  room: text('room'),
+
+  // Nama dosen pengampu
+  lecturer: text('lecturer'),
+
+  // Waktu jadwal dibuat
+  createdAt: integer('created_at')
+    .notNull()
+    .default(sql`(unixepoch())`),
+})

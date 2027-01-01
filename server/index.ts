@@ -16,6 +16,9 @@ import noteRoutes from './routes/notes'
 // Mengimpor route jadwal belajar
 import scheduleRoutes from './routes/schedules'
 
+// Mengimpor route jadwal kuliah
+import courseScheduleRoutes from './routes/course-schedules'
+
 // Mengimpor route tugas
 import taskRoutes from './routes/tasks'
 
@@ -33,6 +36,9 @@ app.route('/', noteRoutes)
 
 // Menghubungkan route jadwal belajar
 app.route('/', scheduleRoutes)
+
+// Menghubungkan route jadwal kuliah
+app.route('/', courseScheduleRoutes)
 
 // Menghubungkan route tugas
 app.route('/', taskRoutes)
