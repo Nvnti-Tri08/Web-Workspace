@@ -40,9 +40,14 @@ async function fetchSchedules() {
   try {
     const response = await fetch('/api/course-schedules')
 
-    if (!response.ok) throw new Error('Gagal mengambil jadwal kuliah')
+    if (!response.ok) {
+      throw new Error('Gagal mengambil jadwal kuliah')
+    }
 
-    schedules.value = await response.json()
+    const result = await response.json()
+
+    // Mengambil data jadwal dari respons backend
+    schedules.value = result.jadwal
   } catch (error) {
     console.error(error)
   }

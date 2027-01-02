@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink, useRouter, useRoute } from 'vue-router'
 
 // Menggunakan router untuk berpindah halaman
 const router = useRouter()
+const route = useRoute()
 // Menyimpan kondisi buka atau tutup menu
 const isMenuOpen = ref(false)
 
@@ -62,7 +63,12 @@ function logout() {
         Dashboard
       </RouterLink>
 
-      <RouterLink to="/subjects" class="menu-item" @click="closeMenu">
+      <RouterLink
+        to="/subjects"
+        class="menu-item"
+        :class="{ 'router-link-active': route.path.startsWith('/subjects') }"
+        @click="closeMenu"
+      >
         Catatan
       </RouterLink>
 
