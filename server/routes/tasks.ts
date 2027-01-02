@@ -10,8 +10,8 @@ import { getCookie } from 'hono/cookie'
 // Mengimpor koneksi database
 import { createDb } from '../db'
 
-// Mengimpor tabel sesi, tugas, dan mata kuliah
-import { sessions, tasks, subjects } from '../db/schema'
+// Mengimpor tabel sesi, tugas, dan jadwal kuliah
+import { sessions, tasks, courseSchedules } from '../db/schema'
 
 // Membuat route tugas
 const taskRoutes = new Hono<{ Bindings: Env }>()
@@ -96,20 +96,20 @@ taskRoutes.post('/api/tasks', async (c) => {
     return c.json({ pesan: 'Status tugas tidak valid.' }, 400)
   }
 
-  // Memastikan mata kuliah milik pengguna
+  // Memastikan jadwal kuliah milik pengguna
   if (body.courseScheduleId) {
-    const [subject] = await db
+    const [courseSchedule] = await db
       .select()
-      .from(subjects)
+      .from(courseSchedules)
       .where(
         and(
-          eq(subjects.id, body.courseScheduleId),
-          eq(subjects.userId, session.userId),
+          eq(courseSchedules.id, body.courseScheduleId),
+          eq(courseSchedules.userId, session.userId),
         ),
       )
       .limit(1)
 
-    if (!subject) {
+    if (!courseSchedule) {
       return c.json({ pesan: 'Mata kuliah tidak ditemukan.' }, 404)
     }
   }
@@ -120,7 +120,7 @@ taskRoutes.post('/api/tasks', async (c) => {
   await db.insert(tasks).values({
     id,
     userId: session.userId,
-    subjectId: body.courseScheduleId || null,
+    courseScheduleId: body.courseScheduleId || null,
     title: body.title.trim(),
     description: body.description || null,
     deadline: body.deadline ?? null,
@@ -181,20 +181,20 @@ taskRoutes.put('/api/tasks/:id', async (c) => {
     return c.json({ pesan: 'Status tugas tidak valid.' }, 400)
   }
 
-  // Memastikan mata kuliah milik pengguna
+  // Memastikan jadwal kuliah milik pengguna
   if (body.courseScheduleId) {
-    const [subject] = await db
+    const [courseSchedule] = await db
       .select()
-      .from(subjects)
+      .from(courseSchedules)
       .where(
         and(
-          eq(subjects.id, body.courseScheduleId),
-          eq(subjects.userId, session.userId),
+          eq(courseSchedules.id, body.courseScheduleId),
+          eq(courseSchedules.userId, session.userId),
         ),
       )
       .limit(1)
 
-    if (!subject) {
+    if (!courseSchedule) {
       return c.json({ pesan: 'Mata kuliah tidak ditemukan.' }, 404)
     }
   }
@@ -219,7 +219,7 @@ taskRoutes.put('/api/tasks/:id', async (c) => {
   await db
     .update(tasks)
     .set({
-      subjectId: body.courseScheduleId || null,
+      courseScheduleId: body.courseScheduleId || null,
       title: body.title.trim(),
       description: body.description || null,
       deadline: body.deadline ?? null,

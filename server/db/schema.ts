@@ -31,11 +31,12 @@ export const tasks = sqliteTable('tasks', {
   id: text('id').primaryKey(),
   userId: text('user_id')
     .notNull()
-    // Setiap tugas dimiliki oleh satu pengguna
     .references(() => users.id, { onDelete: 'cascade' }),
-  subjectId: text('subject_id')
-    // Tugas bisa dihubungkan dengan mata kuliah
-    .references(() => subjects.id, { onDelete: 'set null' }),
+
+  // Menghubungkan tugas dengan jadwal kuliah
+  courseScheduleId: text('course_schedule_id')
+    .references(() => courseSchedules.id, { onDelete: 'set null' }),
+
   title: text('title').notNull(),
   description: text('description'),
   deadline: integer('deadline'),
@@ -98,35 +99,22 @@ export const sessions = sqliteTable('sessions', {
 
 // Tabel untuk menyimpan jadwal belajar pengguna
 export const studySchedules = sqliteTable('study_schedules', {
-  // ID unik untuk setiap jadwal
   id: text('id').primaryKey(),
 
-  // Menghubungkan jadwal dengan pemiliknya
   userId: text('user_id')
     .notNull()
     .references(() => users.id, { onDelete: 'cascade' }),
 
-  // Mata kuliah bersifat opsional
-  subjectId: text('subject_id')
-    .references(() => subjects.id, { onDelete: 'set null' }),
+  // Menghubungkan jadwal belajar dengan jadwal kuliah
+  courseScheduleId: text('course_schedule_id')
+    .references(() => courseSchedules.id, { onDelete: 'set null' }),
 
-  // Nama kegiatan belajar
   title: text('title').notNull(),
-
-  // Tanggal pelaksanaan jadwal
   studyDate: text('study_date').notNull(),
-
-  // Waktu mulai dan selesai belajar
   startTime: text('start_time').notNull(),
   endTime: text('end_time').notNull(),
-
-  // Materi atau target belajar
   description: text('description'),
-
-  // Status jadwal belajar
   status: text('status').notNull().default('pending'),
-
-  // Waktu jadwal dibuat
   createdAt: integer('created_at')
     .notNull()
     .default(sql`(unixepoch())`),

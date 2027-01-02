@@ -10,13 +10,13 @@ const editingTaskId = ref<string | null>(null)
 // Menyimpan input tugas
 const taskTitle = ref('')
 const taskDescription = ref('')
-const taskSubjectId = ref('')
+const taskCourseScheduleId = ref('')
 const taskDeadline = ref('')
 const taskPriority = ref('medium')
 const taskStatus = ref('pending')
 
-// Menyimpan daftar mata kuliah
-const subjects = ref<
+// Menyimpan daftar jadwal kuliah
+const courseSchedules = ref<
   {
     id: string
     name: string
@@ -27,7 +27,7 @@ const subjects = ref<
 const tasks = ref<
   {
     id: string
-    subjectId: string | null
+    courseScheduleId: string | null
     title: string
     description: string | null
     deadline: number | null
@@ -64,17 +64,17 @@ async function fetchTasks() {
   }
 }
 
-// Mengambil daftar mata kuliah untuk pilihan tugas
-async function fetchSubjects() {
+// Mengambil daftar jadwal kuliah untuk pilihan tugas
+async function fetchCourseSchedules() {
   try {
-    const response = await fetch('/api/subjects')
+    const response = await fetch('/api/course-schedules')
     const result = await response.json()
 
     if (!response.ok) {
-      throw new Error(result.pesan || 'Gagal mengambil mata kuliah.')
+      throw new Error(result.pesan || 'Gagal mengambil jadwal kuliah.')
     }
 
-    subjects.value = result.subjects
+    courseSchedules.value = result.jadwal
   } catch (error) {
     errorMessage.value =
       error instanceof Error ? error.message : 'Terjadi kesalahan.'
@@ -84,7 +84,7 @@ async function fetchSubjects() {
 // Mengambil data ketika halaman dibuka
 onMounted(() => {
   fetchTasks()
-  fetchSubjects()
+  fetchCourseSchedules()
 })
 
 // Membuka form tambah tugas
@@ -92,7 +92,7 @@ function openForm() {
   editingTaskId.value = null
   taskTitle.value = ''
   taskDescription.value = ''
-  taskSubjectId.value = ''
+  taskCourseScheduleId.value = ''
   taskDeadline.value = ''
   taskPriority.value = 'medium'
   taskStatus.value = 'pending'
@@ -105,7 +105,7 @@ function openEditForm(task: (typeof tasks.value)[number]) {
   editingTaskId.value = task.id
   taskTitle.value = task.title
   taskDescription.value = task.description || ''
-  taskSubjectId.value = task.subjectId || ''
+  taskCourseScheduleId.value = task.courseScheduleId || ''
   taskDeadline.value = task.deadline
     ? new Date(task.deadline * 1000).toISOString().slice(0, 10)
     : ''
@@ -156,7 +156,7 @@ async function saveTask() {
       body: JSON.stringify({
         title,
         description: taskDescription.value.trim(),
-        subjectId: taskSubjectId.value || null,
+        courseScheduleId: taskCourseScheduleId.value || null,
         deadline,
         priority: taskPriority.value,
         status: taskStatus.value,
@@ -278,14 +278,14 @@ function formatDeadline(deadline: number | null) {
 
         <div class="form-group">
           <label for="task-subject">Mata Kuliah (Opsional)</label>
-          <select id="task-subject" v-model="taskSubjectId">
+          <select id="task-subject" v-model="taskCourseScheduleId">
             <option value="">Tanpa mata kuliah</option>
             <option
-              v-for="subject in subjects"
-              :key="subject.id"
-              :value="subject.id"
+              v-for="courseSchedule in courseSchedules"
+              :key="courseSchedule.id"
+              :value="courseSchedule.id"
             >
-              {{ subject.name }}
+              {{ courseSchedule.name }}
             </option>
           </select>
         </div>

@@ -5,7 +5,7 @@ import CourseSchedulesSection from '../components/CourseSchedulesSection.vue'
 // Menyimpan data jadwal belajar
 interface Schedule {
   id: string
-  subjectId: string | null
+  courseScheduleId: string | null
   title: string
   studyDate: string
   startTime: string
@@ -14,8 +14,8 @@ interface Schedule {
   status: string
 }
 
-// Menyimpan data mata kuliah
-interface Subject {
+// Menyimpan data jadwal kuliah
+interface CourseSchedule {
   id: string
   name: string
 }
@@ -26,7 +26,7 @@ const editingScheduleId = ref<string | null>(null)
 
 // Menyimpan isi form jadwal
 const scheduleTitle = ref('')
-const scheduleSubjectId = ref('')
+const scheduleCourseScheduleId = ref('')
 const scheduleDate = ref('')
 const scheduleStartTime = ref('')
 const scheduleEndTime = ref('')
@@ -35,14 +35,14 @@ const scheduleStatus = ref('pending')
 
 // Menyimpan data dari database
 const schedules = ref<Schedule[]>([])
-const subjects = ref<Subject[]>([])
+const courseSchedules = ref<CourseSchedule[]>([])
 
 // Mengatur pesan dan kondisi loading
 const errorMessage = ref('')
 const isLoading = ref(false)
 const isFetching = ref(false)
 
-// Mengambil daftar jadwal dari backend
+// Mengambil daftar jadwal belajar dari backend
 const fetchSchedules = async () => {
   isFetching.value = true
   errorMessage.value = ''
@@ -64,17 +64,17 @@ const fetchSchedules = async () => {
   }
 }
 
-// Mengambil daftar mata kuliah
-const fetchSubjects = async () => {
+// Mengambil daftar jadwal kuliah untuk pilihan mata kuliah
+const fetchCourseSchedules = async () => {
   try {
-    const response = await fetch('/api/subjects')
+    const response = await fetch('/api/course-schedules')
     const result = await response.json()
 
     if (!response.ok) {
-      throw new Error(result.pesan || 'Gagal mengambil mata kuliah.')
+      throw new Error(result.pesan || 'Gagal mengambil jadwal kuliah.')
     }
 
-    subjects.value = result.subjects
+    courseSchedules.value = result.jadwal
   } catch (error) {
     errorMessage.value =
       error instanceof Error ? error.message : 'Terjadi kesalahan.'
@@ -85,7 +85,7 @@ const fetchSubjects = async () => {
 const openForm = () => {
   editingScheduleId.value = null
   scheduleTitle.value = ''
-  scheduleSubjectId.value = ''
+  scheduleCourseScheduleId.value = ''
   scheduleDate.value = ''
   scheduleStartTime.value = ''
   scheduleEndTime.value = ''
@@ -99,7 +99,7 @@ const openForm = () => {
 const openEditForm = (schedule: Schedule) => {
   editingScheduleId.value = schedule.id
   scheduleTitle.value = schedule.title
-  scheduleSubjectId.value = schedule.subjectId || ''
+  scheduleCourseScheduleId.value = schedule.courseScheduleId || ''
   scheduleDate.value = schedule.studyDate
   scheduleStartTime.value = schedule.startTime
   scheduleEndTime.value = schedule.endTime
@@ -140,7 +140,7 @@ const saveSchedule = async () => {
 
   // Menyiapkan data yang dikirim ke backend
   const scheduleData = {
-    subjectId: scheduleSubjectId.value || null,
+    courseScheduleId: scheduleCourseScheduleId.value || null,
     title: scheduleTitle.value.trim(),
     studyDate: scheduleDate.value,
     startTime: scheduleStartTime.value,
@@ -208,15 +208,15 @@ const deleteSchedule = async (id: string) => {
   }
 }
 
-// Mengambil nama mata kuliah berdasarkan ID
-const getSubjectName = (subjectId: string | null) => {
-  if (!subjectId) return ''
+// Mengambil nama mata kuliah berdasarkan ID jadwal kuliah
+const getCourseScheduleName = (courseScheduleId: string | null) => {
+  if (!courseScheduleId) return ''
 
-  const subject = subjects.value.find(
-    (item) => item.id === subjectId,
+  const courseSchedule = courseSchedules.value.find(
+    (item) => item.id === courseScheduleId,
   )
 
-  return subject?.name || ''
+  return courseSchedule?.name || ''
 }
 
 // Mengubah tanggal menjadi format Indonesia
@@ -231,7 +231,7 @@ const formatDate = (date: string) => {
 // Mengambil data saat halaman pertama kali dibuka
 onMounted(() => {
   fetchSchedules()
-  fetchSubjects()
+  fetchCourseSchedules()
 })
 </script>
 
@@ -268,14 +268,14 @@ onMounted(() => {
 
         <div class="form-group">
           <label>Mata Kuliah</label>
-          <select v-model="scheduleSubjectId">
+          <select v-model="scheduleCourseScheduleId">
             <option value="">Tidak memilih mata kuliah</option>
             <option
-              v-for="subject in subjects"
-              :key="subject.id"
-              :value="subject.id"
+              v-for="courseSchedule in courseSchedules"
+              :key="courseSchedule.id"
+              :value="courseSchedule.id"
             >
-              {{ subject.name }}
+              {{ courseSchedule.name }}
             </option>
           </select>
         </div>
@@ -369,8 +369,8 @@ onMounted(() => {
         <div class="schedule-content">
           <h3>{{ schedule.title }}</h3>
 
-          <p v-if="getSubjectName(schedule.subjectId)">
-            {{ getSubjectName(schedule.subjectId) }}
+          <p v-if="getCourseScheduleName(schedule.courseScheduleId)">
+            {{ getCourseScheduleName(schedule.courseScheduleId) }}
           </p>
 
           <p class="schedule-date">
